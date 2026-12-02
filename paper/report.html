@@ -1,0 +1,407 @@
+<meta charset="utf-8">
+<title>Weights as Code, Small</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column (~68ch) with figures allowed to run wider; a replication scorecard opens the page. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --ink: #161a20; --ink-2: #545c68; --ink-3: #8a929e;
+  --rule: #dde1e7; --grid: #e8ebef; --accent: #1b64be; --chip: #eef3fa;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #6a4ce2;
+  --good: #0f7b3a; --bad: #b4262a;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151a; --surface: #1a1e25; --ink: #e9ecf0; --ink-2: #a3abb6; --ink-3: #737b87;
+  --rule: #2c323b; --grid: #262b33; --accent: #6aabf1; --chip: #1e2733;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #9887ef; --good: #3fbf6f; --bad: #f0696b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151a; --surface: #1a1e25; --ink: #e9ecf0; --ink-2: #a3abb6; --ink-3: #737b87;
+  --rule: #2c323b; --grid: #262b33; --accent: #6aabf1; --chip: #1e2733;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #9887ef; --good: #3fbf6f; --bad: #f0696b; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px }
+main { max-width: 980px; margin: 0 auto }
+.prose { max-width: 68ch }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0 }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: -0.01em }
+h2 { font-size: 1.65rem; font-weight: 600; margin-top: 3.2rem }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.8rem }
+p { margin: 0.8rem 0 }
+a { color: var(--accent) }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em }
+.eyebrow { font: 500 0.78rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2) }
+header { padding-block: 48px 8px; display: grid; gap: 14px }
+.lede { font-size: 1.15rem; color: var(--ink-2); max-width: 64ch; margin: 0 }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 400 0.82rem var(--f-mono); color: var(--ink-3) }
+/* scorecard */
+.score { margin-top: 28px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow-x: auto }
+.score table { width: 100%; border-collapse: collapse; min-width: 760px; table-layout: fixed }
+.score col.c1 { width: 25% } .score col.c2 { width: 21% } .score col.c4 { width: 132px }
+.score th, .score td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 0.92rem }
+.score tr:last-child td { border-bottom: 0 }
+.score th { font: 500 0.74rem var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); background: var(--chip) }
+.score td.num { font-family: var(--f-mono); font-size: 0.84rem; font-variant-numeric: tabular-nums }
+.verdict { display: inline-flex; align-items: baseline; gap: 6px; font: 500 0.76rem/1.3 var(--f-mono); padding: 3px 9px; border-radius: 12px; border: 1px solid currentColor }
+.v-yes { color: var(--good) } .v-part { color: var(--s2) } .v-no { color: var(--bad) }
+.v-yes::before { content: "●" } .v-part::before { content: "◐" } .v-no::before { content: "○" }
+/* figures */
+figure { margin: 22px 0 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 12px; min-width: 0 }
+figcaption { font-size: 0.86rem; color: var(--ink-2); margin-top: 8px; max-width: 80ch }
+.fig-title { font: 600 0.95rem var(--f-display); margin-bottom: 4px }
+.chart { position: relative; width: 100%; min-width: 0 }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible }
+.chart text { fill: var(--ink-2); font: 11px var(--f-mono) }
+.chart .axis line, .chart .axis path { stroke: var(--ink-3) }
+.chart .grid line { stroke: var(--grid) }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--ink-2); margin: 2px 0 8px }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend i { width: 18px; height: 0; border-top: 2px solid; display: inline-block }
+.legend i.dash { border-top-style: dashed } .legend i.dot { border-top-style: dotted }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 6px 9px; font: 12px/1.4 var(--f-mono); box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; z-index: 2 }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+.grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 16px }
+.panel-title { font: 500 0.8rem var(--f-body); color: var(--ink-2); margin-bottom: 2px }
+/* data tables */
+.tbl { overflow-x: auto; margin: 16px 0 }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 0.9rem }
+.tbl th, .tbl td { padding: 7px 12px; border-bottom: 1px solid var(--rule); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.tbl th:first-child, .tbl td:first-child { text-align: left }
+.tbl th { font: 500 0.74rem var(--f-mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.05em }
+.tbl td { font-family: var(--f-mono); font-size: 0.85rem }
+.tbl tr.hl td { font-weight: 500; color: var(--ink) }
+.swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; vertical-align: 0 }
+.callout { border-left: 3px solid var(--s2); padding: 4px 0 4px 14px; margin: 18px 0; color: var(--ink) }
+.diagram { overflow-x: auto }
+.diagram svg { min-width: 620px; width: 100%; height: auto }
+.diagram text { font: 12px var(--f-body); fill: var(--ink) }
+.diagram .sub { font: 10.5px var(--f-mono); fill: var(--ink-2) }
+.diagram .box { fill: var(--surface); stroke: var(--ink-3) }
+.diagram .frozen { fill: var(--chip); stroke: var(--s1) }
+.diagram .train { fill: var(--surface); stroke: var(--s2) }
+.diagram .arrow { stroke: var(--ink-2); fill: none; marker-end: url(#ah) }
+ul.tight { padding-left: 1.2rem; margin: 0.6rem 0 } ul.tight li { margin: 0.35rem 0 }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 0.85rem }
+@media (max-width: 520px) { body { font-size: 15px } h2 { margin-top: 2.4rem } figure { padding: 12px 10px 10px } }
+</style>
+
+<main>
+<header>
+  <div class="eyebrow">Replication study · CPU scale</div>
+  <h1>Weights as code, at one million parameters</h1>
+  <p class="lede">An LLM-written program compiles text into frozen lookup tables. A tiny Transformer learns to read them. I re-ran the three experiments of Kim (2026) at 1/76 the model size and 1/333 the training data, and added the controls the original page leaves out.</p>
+  <div class="meta"><span>FineWeb-Edu</span><span>1.35M-param backbone</span><span>30M training tokens</span><span>19M–600M-token tables</span><span>4 CPU cores, no GPU</span></div>
+</header>
+
+<div class="score" role="region" aria-label="Replication scorecard">
+<table>
+<colgroup><col class="c1"><col class="c2"><col><col class="c4"></colgroup>
+<thead><tr><th>Claim in the original</th><th>Original (103M, 10B tokens)</th><th>This replication (1.4M, 30M tokens)</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Tables lower perplexity at the same trained size</td><td class="num">46.4 vs 52.1 (−11%)</td><td class="num" id="sc-a">696 vs 1,949 (−64%)</td><td><span class="verdict v-yes">holds, larger</span></td></tr>
+<tr><td>Gain equals a ≈1.5× larger network</td><td class="num">1.5× (Kaplan exponent)</td><td class="num">6.8× by the same formula; no measured equivalent exists</td><td><span class="verdict v-part">holds, ill-posed</span></td></tr>
+<tr><td>More table entries keep helping</td><td class="num">every doubling helps</td><td class="num">every doubling helps, also 2× and 4× past training</td><td><span class="verdict v-yes">holds, extended</span></td></tr>
+<tr><td>Edit layer recalls edited facts, keeps the rest</td><td class="num">99.9% recall · 98.2% kept</td><td class="num" id="sc-c1"></td><td><span class="verdict v-yes">holds</span></td></tr>
+<tr><td>Edit layer answers paraphrases</td><td class="num">97.4%</td><td class="num" id="sc-c2"></td><td><span class="verdict v-no">fails at this scale</span></td></tr>
+<tr><td>Fine-tuning / LoRA fail at sequential editing</td><td class="num">≤36.3% recall, ppl &gt; 1,000</td><td class="num" id="sc-c3"></td><td><span class="verdict v-yes">holds</span></td></tr>
+</tbody></table>
+</div>
+
+<section class="prose">
+<h2>What was built</h2>
+<p>The compiler <code>P</code> is a 250-line Python program that I (Claude) wrote, so in this study too an LLM writes the bulk of the model's stored numbers as code. It reads the table corpus and emits eleven channels. Each answers the same question for every position: <em>which tokens might come next, and how strongly?</em></p>
+<ul class="tight">
+<li><b>n-gram</b> (4): continuations of the last 1–4 tokens, top-8 by count</li>
+<li><b>skip-gram</b> (3): continuations of earlier tokens with gaps</li>
+<li><b>synonym</b> (1): bigram continuations of the current token's distributional neighbours</li>
+<li><b>concept</b> (1): PPMI associates of the last 16 tokens</li>
+<li><b>in-context</b> (2): what followed earlier occurrences of the current token or bigram in this window</li>
+</ul>
+<p>Compiled from 150M tokens, the tables take 1.08&nbsp;GB, which is <b>99.5%</b> of the model's stored bytes (the original: 97%). Nothing in them is trained.</p>
+</section>
+
+<figure class="diagram" aria-label="Architecture diagram">
+<div class="fig-title">Where the tables enter the network</div>
+<svg viewBox="0 0 900 230" role="img" aria-label="Corpus D goes through program P into frozen tables T; a 4-layer Transformer reads T through an Engram block after layer 2 and through gated logit fusion; an edit layer sits on the output.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="fill: var(--ink-2)"/></marker></defs>
+<rect class="box" x="10" y="20" width="120" height="54" rx="6"/><text x="70" y="44" text-anchor="middle">Corpus D</text><text class="sub" x="70" y="62" text-anchor="middle">19M–600M tokens</text>
+<line class="arrow" x1="130" y1="47" x2="172" y2="47"/>
+<rect class="box" x="174" y="20" width="136" height="54" rx="6"/><text x="242" y="44" text-anchor="middle">Program P</text><text class="sub" x="242" y="62" text-anchor="middle">written by an LLM</text>
+<line class="arrow" x1="310" y1="47" x2="352" y2="47"/>
+<rect class="frozen" x="354" y="14" width="168" height="66" rx="6"/><text x="438" y="40" text-anchor="middle">Frozen tables T</text><text class="sub" x="438" y="58" text-anchor="middle">11 channels · 1.08 GB</text>
+<rect class="train" x="250" y="140" width="72" height="44" rx="6"/><text x="286" y="166" text-anchor="middle">L1–L2</text>
+<rect class="train" x="414" y="140" width="96" height="44" rx="6"/><text x="462" y="160" text-anchor="middle">Engram</text><text class="sub" x="462" y="175" text-anchor="middle">block</text>
+<rect class="train" x="560" y="140" width="72" height="44" rx="6"/><text x="596" y="166" text-anchor="middle">L3–L4</text>
+<rect class="train" x="676" y="140" width="96" height="44" rx="6"/><text x="724" y="160" text-anchor="middle">gated</text><text class="sub" x="724" y="175" text-anchor="middle">logit fusion</text>
+<rect class="box" x="808" y="140" width="84" height="44" rx="6" stroke-dasharray="4 3"/><text x="850" y="160" text-anchor="middle">edit</text><text class="sub" x="850" y="175" text-anchor="middle">layer</text>
+<text class="sub" x="150" y="166" text-anchor="middle">tokens</text><line class="arrow" x1="180" y1="162" x2="248" y2="162"/>
+<line class="arrow" x1="322" y1="162" x2="412" y2="162"/><line class="arrow" x1="510" y1="162" x2="558" y2="162"/>
+<line class="arrow" x1="632" y1="162" x2="674" y2="162"/><line class="arrow" x1="772" y1="162" x2="806" y2="162"/>
+<path class="arrow" d="M438,80 L438,104 L462,104 L462,138"/><path class="arrow" d="M480,80 L480,96 L724,96 L724,138"/>
+<rect x="250" y="206" width="12" height="9" rx="2" style="fill: var(--surface); stroke: var(--s2)"/><text class="sub" x="268" y="214">trained (1.39M params)</text>
+<rect x="430" y="206" width="12" height="9" rx="2" style="fill: var(--chip); stroke: var(--s1)"/><text class="sub" x="448" y="214">frozen, compiled</text>
+<rect x="580" y="206" width="12" height="9" rx="2" style="fill: var(--surface); stroke: var(--ink-3)" stroke-dasharray="3 2"/><text class="sub" x="598" y="214">added after training, no gradients</text>
+</svg>
+</figure>
+
+<section class="prose">
+<h2>A. Same network, much lower perplexity</h2>
+<p>Every network trains on the same 30M FineWeb-Edu tokens and is scored on the same 2,000 held-out documents. At the same d&nbsp;=&nbsp;128 backbone the tables cut word-level perplexity from 1,949 to 696, a 64% drop, for 2.8% more trainable parameters. The original reports 11% at 103M parameters. A smaller, data-starved network has more to gain from exact statistics it cannot store itself, and the gain shrinks as the backbone grows here too (−53% at d&nbsp;=&nbsp;192).</p>
+</section>
+<figure><div class="fig-title">Validation loss while training</div><div class="legend" id="lg-curves"></div><div class="chart" id="ch-curves"></div>
+<figcaption>The table model passes the baseline's final loss after 3.0M of its 30M tokens (≥10× fewer). The control with tables from only 19M tokens does so after 4.5M.</figcaption></figure>
+
+<section class="prose">
+<h3>No baseline size matches it</h3>
+<p>The original converts its gain to "a 1.5× larger network" through a published scaling exponent. I trained the baselines instead. At a 30M-token budget they stop improving past 2.6M parameters, and the 1.39M-parameter table model has half the perplexity of the best of them. The "equivalent size" is not defined here: parameters cannot buy what the tables provide.</p>
+</section>
+<figure><div class="fig-title">Word-level perplexity vs trained parameters</div><div class="legend" id="lg-scale"></div><div class="chart" id="ch-scale"></div>
+<div class="tbl" id="tb-ppl"></div></figure>
+
+<section class="prose">
+<h3>Mostly architecture, not extra data</h3>
+<p>The original compiles its tables from 3.2× more text than the network trains on, so its comparison is matched on parameters but not on data. The control here compiles tables from <b>19M tokens, fewer than the 30M</b> the network sees. It still cuts perplexity by 53%, about three quarters of the full gain in log terms. Storing statistics as exact, addressable memory is worth more than the extra text.</p>
+</section>
+
+<section class="prose">
+<h2>B. Table size keeps helping, without retraining</h2>
+<p>These numbers come from the trained d&nbsp;=&nbsp;128 table model on 600 validation documents, changing only the frozen tables. Pruning to the most frequent entries reproduces the original's curve: every doubling helps. Because <code>P</code> is a program, I could also re-run it on more text and swap the result in. Tables compiled from 300M and 600M tokens, more than any table the network saw while training, improve it further by 9% and 17%.</p>
+</section>
+<figure><div class="grid2">
+<div><div class="fig-title">Pruning: fraction of entries kept</div><div class="chart" id="ch-prune"></div></div>
+<div><div class="fig-title">Recompiling from more text</div><div class="chart" id="ch-corpus"></div></div></div>
+<div class="legend" id="lg-b"></div>
+<figcaption>Dashed line: the d = 128 baseline without tables on the same documents. Below 1/32 of the entries, the table model is worse than the baseline because it has learned to defer to its tables.</figcaption></figure>
+
+<figure><div class="fig-title">Switching off one channel group at test time</div><div class="chart" id="ch-ablate"></div>
+<figcaption>Perplexity increase, log scale. The n-gram channels carry most of the value; in-context matching comes second. The association channels (synonym, concept) help only a little at this scale.</figcaption></figure>
+
+<section class="prose">
+<h3>Where the tables help</h3>
+<p>Per-token loss on 400 held-out documents. The gain is about 0.6 nats per token for every target frequency band except the most frequent fifth, where the backbone already does well. It is twice as large where the 4-gram context is in the table (0.83 vs 0.42 nats), and flat across positions in the window.</p>
+</section>
+<figure><div class="grid2"><div><div class="fig-title">Loss reduction by target-token frequency</div><div class="chart" id="ch-freq"></div></div>
+<div><div class="fig-title">Loss reduction by context type</div><div class="chart" id="ch-ctx"></div></div></div></figure>
+
+<section class="prose">
+<h2>C. Knowledge editing: recall and locality hold, paraphrase does not</h2>
+<p>The facts are synthetic (made-up people, eight relations), so the model cannot know them in advance. The stream holds 11,000 sequential edits: 10,000 new facts plus 1,000 overwrites of earlier ones. Each subject gets <b>two</b> edited relations, so the edit layer must tell relations apart using its hidden-state key, not just subjects. The threshold τ = 0.97 was chosen on separate dev facts.</p>
+</section>
+<figure><div class="legend" id="lg-edit"></div><div class="grid4" id="ch-edit"></div>
+<div class="tbl" id="tb-edit"></div>
+<figcaption>Recall and paraphrase use exact match of greedy decoding. "Unrelated kept" averages three probes: unedited subjects, edited subjects asked about a different relation, and natural FineWeb text. Weight-editing baselines were tuned on dev facts (grid over learning rate, steps and replay of pretraining text). Tuned runs cover the first 3,000 edits because of the CPU budget.</figcaption></figure>
+
+<section class="prose">
+<div class="callout"><b>Why paraphrases fail.</b> The edit layer decides "is this the same question?" by cosine similarity of hidden states. A probe on dev facts shows that no layer or pooling of this 1.4M-parameter model separates a paraphrase of the edited relation from a different relation about the same subject: the AUC is about 0.52, chance level. Raising τ trades paraphrase recall for locality along a straight line. The edit layer is only as good as the network's representations, and the tables do not supply those.</div>
+</section>
+<figure><div class="grid2">
+<div><div class="fig-title">Threshold τ on dev facts</div><div class="legend" id="lg-tau"></div><div class="chart" id="ch-tau"></div></div>
+<div><div class="fig-title">Does key quality grow with the backbone?</div><div class="chart" id="ch-key"></div><div class="panel-title" id="key-note"></div></div></div>
+<figcaption>Left: τ sweep on 600 dev edits. Right: AUC for telling a paraphrase of the edited relation from a different relation about the same subject, best key per model. 0.5 is chance.</figcaption></figure>
+
+<section class="prose">
+<h3>Both gates are needed</h3>
+<p>With all 11,000 edits applied: the subject gate alone answers 81% of paraphrases but rewrites every other question about an edited subject. The key gate alone fires on any prompt with the right shape, whatever its subject.</p>
+</section>
+<div class="tbl" id="tb-gate"></div>
+
+<section class="prose">
+<h2>What this does and does not show</h2>
+<ul class="tight">
+<li>The direction of every perplexity claim replicates, and the table-swap result goes further than the original: a trained model improves when its tables are recompiled from more text.</li>
+<li>The size of the gain depends strongly on scale. At 1.4M parameters and 30M tokens it is about 6× the original's in relative terms, and it shrinks from d = 128 to d = 192. The 1.5× figure should not be read as a constant.</li>
+<li>Recall, locality and cost of the edit layer replicate. Its paraphrase generalisation does not at this scale, because it rests on representation quality the tables do not provide.</li>
+<li>Limits: one seed per configuration, one shard of FineWeb-Edu, a 4,096-token vocabulary, no rule channels, synthetic rather than WikiBigEdit facts, and no downstream zero-shot tasks (models this small score at chance). The 0% perplexity change of the edit layer is structural: the made-up subjects never occur in validation text.</li>
+</ul>
+</section>
+
+<footer>
+Code, the paper draft and every result file are in <code>wsp_tables/</code> and <code>paper/</code> on branch <code>claude/serene-goldberg-o54zho</code> of <code>vijayavani27-ai/ai_experiments</code>.
+Original work: Youngseong Kim (2026), <a href="https://weights-as-code.pages.dev/">A Language Model Architecture Whose Initial Weights an LLM Can Write as Code</a>.
+</footer>
+</main>
+
+<script>
+const D = {"ppl":{"base_d96":{"word_ppl":2856.361641175327,"token_ppl":81.77541977409673,"nll_per_token":4.403976706692798,"tokens":2914013,"words":1612763,"params":865344,"backbone_params":865344,"non_embedding_params":447552},"base_d128":{"word_ppl":1948.9198805781887,"token_ppl":66.1819119752543,"nll_per_token":4.192407192605824,"tokens":2914013,"words":1612763,"params":1350400,"backbone_params":1350400,"non_embedding_params":793344},"base_d192":{"word_ppl":1407.7462335726113,"token_ppl":55.27815274327572,"nll_per_token":4.012377762534862,"tokens":2914013,"words":1612763,"params":2615424,"backbone_params":2615424,"non_embedding_params":1779840},"base_d256":{"word_ppl":1441.1396789308194,"token_ppl":56.000073001581725,"nll_per_token":4.025352994333973,"tokens":2914013,"words":1612763,"params":4273664,"backbone_params":4273664,"non_embedding_params":3159552},"table_d128":{"word_ppl":696.4252281833895,"token_ppl":37.44478431334918,"nll_per_token":3.622867429592584,"tokens":2914013,"words":1612763,"params":1388296,"backbone_params":1350400,"non_embedding_params":831240},"table_d128_D19M":{"word_ppl":909.6368585790171,"token_ppl":43.409828074916106,"nll_per_token":3.770685868808753,"tokens":2914013,"words":1612763,"params":1388296,"backbone_params":1350400,"non_embedding_params":831240},"table_d192":{"word_ppl":662.9290968977849,"token_ppl":36.43706452542335,"nll_per_token":3.5955865127644633,"tokens":2914013,"words":1612763,"params":2696712,"backbone_params":2615424,"non_embedding_params":1861128}},"exp_b":{"base_d96":{"word_ppl":2666.795868123541,"token_ppl":80.43836679115982,"nll_per_token":4.38749126125676,"tokens":756129,"words":420543},"base_d128":{"word_ppl":1817.7214321471438,"token_ppl":64.9950591347681,"nll_per_token":4.174311253695219,"tokens":756129,"words":420543},"base_d192":{"word_ppl":1310.059155481643,"token_ppl":54.17157293861747,"nll_per_token":3.9921562863281266,"tokens":756129,"words":420543},"base_d256":{"word_ppl":1334.443380192965,"token_ppl":54.73007196231723,"nll_per_token":4.0024133200155,"tokens":756129,"words":420543},"full":{"word_ppl":650.9045335869932,"token_ppl":36.712923715458054,"nll_per_token":3.6031288379074535,"tokens":756129,"words":420543},"prune_0.0156":{"word_ppl":3342.831178875548,"token_ppl":91.20908860845906,"nll_per_token":4.513154547909484,"tokens":756129,"words":420543},"prune_0.0312":{"word_ppl":2219.0100439553244,"token_ppl":72.62116320347045,"nll_per_token":4.285256383531696,"tokens":756129,"words":420543},"prune_0.0625":{"word_ppl":1519.5485401325298,"token_ppl":58.83049911525528,"nll_per_token":4.074660412866472,"tokens":756129,"words":420543},"prune_0.1250":{"word_ppl":1102.4870846365598,"token_ppl":49.215734468660095,"nll_per_token":3.8962133786447155,"tokens":756129,"words":420543},"prune_0.2500":{"word_ppl":848.8382308333303,"token_ppl":42.5550050338771,"nll_per_token":3.750797475220002,"tokens":756129,"words":420543},"prune_0.5000":{"word_ppl":714.8946406431791,"token_ppl":38.67846372313568,"nll_per_token":3.6552829521938386,"tokens":756129,"words":420543},"corpus_D19M":{"word_ppl":972.3515289590083,"token_ppl":45.894885959910255,"nll_per_token":3.8263536938637457,"tokens":756129,"words":420543},"corpus_D37M":{"word_ppl":820.9282421888155,"token_ppl":41.77101958754873,"nll_per_token":3.7322027877766226,"tokens":756129,"words":420543},"corpus_D75M":{"word_ppl":728.2993515366196,"token_ppl":39.08016617143939,"nll_per_token":3.6656150792494566,"tokens":756129,"words":420543},"corpus_D150M":{"word_ppl":650.9045335869932,"token_ppl":36.712923715458054,"nll_per_token":3.6031288379074535,"tokens":756129,"words":420543},"corpus_D300M":{"word_ppl":591.5062195403226,"token_ppl":34.810102293375515,"nll_per_token":3.5499076404394123,"tokens":756129,"words":420543},"corpus_D600M":{"word_ppl":541.8315152436164,"token_ppl":33.152603094914085,"nll_per_token":3.5011212382824226,"tokens":756129,"words":420543},"ablate_ngram":{"word_ppl":25137.296589725258,"token_ppl":280.1330616693378,"nll_per_token":5.635264710535504,"tokens":756129,"words":420543},"ablate_skip":{"word_ppl":694.1527734092665,"token_ppl":38.05023719829102,"nll_per_token":3.63890731814611,"tokens":756129,"words":420543},"ablate_synonym":{"word_ppl":674.9433597597239,"token_ppl":37.460951811639,"nll_per_token":3.623299105439515,"tokens":756129,"words":420543},"ablate_concept":{"word_ppl":670.1241686651753,"token_ppl":37.311950499017975,"nll_per_token":3.6193136640498844,"tokens":756129,"words":420543},"ablate_in_context":{"word_ppl":885.2088962861579,"token_ppl":43.55968115520242,"nll_per_token":3.774131978368605,"tokens":756129,"words":420543},"ablate_all":{"word_ppl":183064.5859571902,"token_ppl":845.1806064261318,"nll_per_token":6.739550339934555,"tokens":756129,"words":420543}},"analysis":{"overall":{"base":4.174502849578857,"table":3.601238965988159},"target_frequency":[{"bucket":"rarest 20%","share":0.2001078846724973,"base_nll":5.983623027801514,"table_nll":5.326267242431641,"delta":-0.657355785369873},{"bucket":"20-40%","share":0.20014222998022113,"base_nll":5.0772528648376465,"table_nll":4.403754234313965,"delta":-0.6734986305236816},{"bucket":"40-60%","share":0.20071599865043144,"base_nll":4.045174598693848,"table_nll":3.425729274749756,"delta":-0.6194453239440918},{"bucket":"60-80%","share":0.2022312328147192,"base_nll":3.453875780105591,"table_nll":2.842557668685913,"delta":-0.6113181114196777},{"bucket":"most frequent 20%","share":0.19680265388213095,"base_nll":2.2893357276916504,"table_nll":1.9897139072418213,"delta":-0.2996218204498291}],"position":[{"bucket":"0-3","share":0.01720699916965168,"base_nll":4.831882953643799,"table_nll":4.323781490325928,"delta":-0.5081014633178711},{"bucket":"4-15","share":0.05133209286163084,"base_nll":4.492339134216309,"table_nll":3.856228828430176,"delta":-0.6361103057861328},{"bucket":"16-63","share":0.20096045642893653,"base_nll":4.257985591888428,"table_nll":3.6668732166290283,"delta":-0.5911123752593994},{"bucket":"64-127","share":0.25703624238089756,"base_nll":4.148806571960449,"table_nll":3.585362195968628,"delta":-0.5634443759918213},{"bucket":"128-255","share":0.47346420915888343,"base_nll":4.094668865203857,"table_nll":3.528095006942749,"delta":-0.5665738582611084}],"repeat":[{"bucket":"target seen earlier in window","share":0.37954393471967157,"base_nll":3.054871082305908,"table_nll":2.540956735610962,"delta":-0.5139143466949463},{"bucket":"new token","share":0.6204560652803284,"base_nll":4.859401702880859,"table_nll":4.2498321533203125,"delta":-0.6095695495605469}],"ng4_hit":[{"bucket":"4-gram context in table","share":0.36817563786307533,"base_nll":4.100732326507568,"table_nll":3.2679247856140137,"delta":-0.8328075408935547},{"bucket":"4-gram context unseen","share":0.6318243621369246,"base_nll":4.217491149902344,"table_nll":3.7954673767089844,"delta":-0.4220237731933594}],"logit_gate":{"ng1":{"mean":0.14808465540409088,"std":0.19355502724647522},"ng2":{"mean":0.24643144011497498,"std":0.2779577374458313},"ng3":{"mean":0.2172510027885437,"std":0.15586665272712708},"ng4":{"mean":0.19523289799690247,"std":0.13037000596523285},"skA":{"mean":-0.018103230744600296,"std":0.04727059230208397},"skB":{"mean":0.10035143792629242,"std":0.06265944987535477},"skC":{"mean":0.012738257646560669,"std":0.04798780009150505},"syn":{"mean":0.024579541757702827,"std":0.0294730793684721},"con":{"mean":4.049365997314453,"std":2.0398738384246826},"ic1":{"mean":0.8275566101074219,"std":0.721333920955658},"ic2":{"mean":1.0696146488189697,"std":0.4905392527580261}},"engram_mix":{"ng1":0.05932914465665817,"ng2":0.2098088264465332,"ng3":0.19932076334953308,"ng4":0.15792956948280334,"skA":0.009724000468850136,"skB":0.04305209591984749,"skC":0.01387713197618723,"syn":0.019219443202018738,"con":0.011430556885898113,"ic1":0.14346081018447876,"ic2":0.1328476518392563}},"key_probe":null,"curves":{"base_d128":[[753664,6.244510173797607],[1499136,5.812153935432434],[2244608,5.573006629943848],[2990080,5.416759431362152],[3735552,5.295169651508331],[4481024,5.192311525344849],[5226496,5.1081602573394775],[5971968,5.036266207695007],[6717440,4.974608302116394],[7462912,4.911285579204559],[8208384,4.86598002910614],[8953856,4.826684892177582],[9699328,4.789940237998962],[10444800,4.750830054283142],[11190272,4.7218281626701355],[11935744,4.6816089153289795],[12681216,4.658549010753632],[13426688,4.628034830093384],[14172160,4.593854784965515],[14917632,4.568173587322235],[15663104,4.531512260437012],[16408576,4.505263328552246],[17154048,4.47391676902771],[17899520,4.455715179443359],[18644992,4.427780985832214],[19390464,4.392955780029297],[20135936,4.378651559352875],[20881408,4.360494911670685],[21626880,4.335525095462799],[22372352,4.320560932159424],[23117824,4.307904660701752],[23863296,4.291784942150116],[24608768,4.276084125041962],[25354240,4.265491485595703],[26099712,4.253908812999725],[26845184,4.247774600982666],[27590656,4.234088242053986],[28336128,4.229961037635803],[29081600,4.219590604305267],[29827072,4.215976774692535],[29999104,4.216466546058655]],"table_d128":[[753664,4.664853811264038],[1499136,4.391823768615723],[2244608,4.2860084772109985],[2990080,4.1702099442481995],[3735552,4.105713725090027],[4481024,4.054900407791138],[5226496,4.012342244386673],[5971968,3.985996752977371],[6717440,3.962732821702957],[7462912,3.9333478212356567],[8208384,3.9162790179252625],[8953856,3.891313821077347],[9699328,3.8700458109378815],[10444800,3.860921800136566],[11190272,3.8391265869140625],[11935744,3.816647082567215],[12681216,3.8056327998638153],[13426688,3.7934762835502625],[14172160,3.7758508920669556],[14917632,3.773811846971512],[15663104,3.7539924681186676],[16408576,3.7494477033615112],[17154048,3.736097276210785],[17899520,3.7251670360565186],[18644992,3.7142225801944733],[19390464,3.7083378434181213],[20135936,3.6984366178512573],[20881408,3.692617118358612],[21626880,3.6840491890907288],[22372352,3.6768066585063934],[23117824,3.6706541776657104],[23863296,3.6656851768493652],[24608768,3.6599009931087494],[25354240,3.6555315554142],[26099712,3.6481895744800568],[26845184,3.6468228101730347],[27590656,3.6427061855793],[28336128,3.6395067870616913],[29081600,3.6368789076805115],[29827072,3.636228561401367],[29999104,3.634956508874893]],"table_d128_D19M":[[753664,4.851311504840851],[1499136,4.591717481613159],[2244608,4.390792787075043],[2990080,4.305029988288879],[3735552,4.249068915843964],[4481024,4.204979658126831],[5226496,4.177430689334869],[5971968,4.146614849567413],[6717440,4.1245922446250916],[7462912,4.085627555847168],[8208384,4.064175933599472],[8953856,4.038003116846085],[9699328,4.025777876377106],[10444800,4.002344012260437],[11190272,3.9858598709106445],[11935744,3.9620805978775024],[12681216,3.9551174640655518],[13426688,3.940169632434845],[14172160,3.9209449887275696],[14917632,3.9124833047389984],[15663104,3.898627668619156],[16408576,3.892623633146286],[17154048,3.8768692910671234],[17899520,3.867384910583496],[18644992,3.859633356332779],[19390464,3.8480216562747955],[20135936,3.840621590614319],[20881408,3.8321621119976044],[21626880,3.823515236377716],[22372352,3.816226691007614],[23117824,3.809838831424713],[23863296,3.802974611520767],[24608768,3.8005672991275787],[25354240,3.792770951986313],[26099712,3.7859821915626526],[26845184,3.7865370213985443],[27590656,3.7806522846221924],[28336128,3.777850717306137],[29081600,3.774955928325653],[29827072,3.774039626121521],[29999104,3.7735758423805237]],"base_d256":[[753664,6.0798903703689575],[1499136,5.64854508638382],[2244608,5.401704132556915],[2990080,5.248147964477539],[3735552,5.130292177200317],[4481024,5.0267340540885925],[5226496,4.952173829078674],[5971968,4.876801013946533],[6717440,4.818141758441925],[7462912,4.753808081150055],[8208384,4.70689731836319],[8953856,4.6566333174705505],[9699328,4.616434812545776],[10444800,4.574771821498871],[11190272,4.537705659866333],[11935744,4.500480592250824],[12681216,4.472596883773804],[13426688,4.4382017850875854],[14172160,4.403823554515839],[14917632,4.384049654006958],[15663104,4.354782819747925],[16408576,4.330079078674316],[17154048,4.2981414794921875],[17899520,4.285395324230194],[18644992,4.261654794216156],[19390464,4.235988199710846],[20135936,4.2168155908584595],[20881408,4.197673559188843],[21626880,4.178605318069458],[22372352,4.161410212516785],[23117824,4.149494111537933],[23863296,4.132273077964783],[24608768,4.120732367038727],[25354240,4.108589291572571],[26099712,4.093263268470764],[26845184,4.088046967983246],[27590656,4.074180692434311],[28336128,4.0694098472595215],[29081600,4.061014264822006],[29827072,4.054455548524857],[29999104,4.053902804851532]],"base_d192":[[753664,6.119662284851074],[1499136,5.71347588300705],[2244608,5.461147367954254],[2990080,5.297751069068909],[3735552,5.196023941040039],[4481024,5.107313573360443],[5226496,5.033298492431641],[5971968,4.968151926994324],[6717440,4.90482497215271],[7462912,4.841426372528076],[8208384,4.783105373382568],[8953856,4.735873818397522],[9699328,4.701182663440704],[10444800,4.651071727275848],[11190272,4.605606436729431],[11935744,4.563329875469208],[12681216,4.530465722084045],[13426688,4.494678020477295],[14172160,4.453692257404327],[14917632,4.424099385738373],[15663104,4.388900101184845],[16408576,4.353365778923035],[17154048,4.321722984313965],[17899520,4.294583261013031],[18644992,4.264247238636017],[19390464,4.233999013900757],[20135936,4.214970052242279],[20881408,4.190367102622986],[21626880,4.166094243526459],[22372352,4.146894216537476],[23117824,4.134738504886627],[23863296,4.11779111623764],[24608768,4.1036089062690735],[25354240,4.092254042625427],[26099712,4.07839435338974],[26845184,4.0695599019527435],[27590656,4.057497322559357],[28336128,4.05322402715683],[29081600,4.043337762355804],[29827072,4.039610266685486],[29999104,4.038296729326248]],"table_d192":[[753664,4.684345126152039],[1499136,4.357376337051392],[2244608,4.264247953891754],[2990080,4.153675377368927],[3735552,4.090952932834625],[4481024,4.034783720970154],[5226496,4.011240124702454],[5971968,3.973949581384659],[6717440,3.9658209085464478],[7462912,3.9323756098747253],[8208384,3.911113142967224],[8953856,3.884326756000519],[9699328,3.879034638404846],[10444800,3.853478968143463],[11190272,3.831506073474884],[11935744,3.813669800758362],[12681216,3.8061847388744354],[13426688,3.7917236983776093],[14172160,3.780298352241516],[14917632,3.772015929222107],[15663104,3.7453871369361877],[16408576,3.735030382871628],[17154048,3.7258273661136627],[17899520,3.712967723608017],[18644992,3.7086414992809296],[19390464,3.6943359673023224],[20135936,3.684954047203064],[20881408,3.676724910736084],[21626880,3.6662192344665527],[22372352,3.656501203775406],[23117824,3.650523006916046],[23863296,3.643422454595566],[24608768,3.6384640634059906],[25354240,3.6332484781742096],[26099712,3.625470370054245],[26845184,3.6241621673107147],[27590656,3.6179635524749756],[28336128,3.6141683757305145],[29081600,3.611165076494217],[29827072,3.609293580055237],[29999104,3.6086802184581757]],"base_d96":[[753664,6.37945169210434],[1499136,5.895056307315826],[2244608,5.668374419212341],[2990080,5.499110102653503],[3735552,5.376675307750702],[4481024,5.287189424037933],[5226496,5.1977779269218445],[5971968,5.128411769866943],[6717440,5.075287580490112],[7462912,5.020379424095154],[8208384,4.961005091667175],[8953856,4.923517644405365],[9699328,4.8857972621917725],[10444800,4.856626808643341],[11190272,4.826680123806],[11935744,4.792511165142059],[12681216,4.771118223667145],[13426688,4.747566342353821],[14172160,4.724197447299957],[14917632,4.701826751232147],[15663104,4.674744546413422],[16408576,4.654996871948242],[17154048,4.637756407260895],[17899520,4.623042285442352],[18644992,4.602035939693451],[19390464,4.583090782165527],[20135936,4.566240847110748],[20881408,4.550844371318817],[21626880,4.534474194049835],[22372352,4.521573841571808],[23117824,4.51073032617569],[23863296,4.5018200278282166],[24608768,4.484525680541992],[25354240,4.478454947471619],[26099712,4.46763014793396],[26845184,4.466268479824066],[27590656,4.450936377048492],[28336128,4.44602769613266],[29081600,4.441968500614166],[29827072,4.436575770378113],[29999104,4.436492383480072]]},"exp_c":{"base":{"ppl":586.1401493915861,"loc":{"unedited_subject":1.0,"same_subject_other_relation":1.0,"natural_text":1.0},"efficacy":[0.0,0.0013333333333333333]},"tau":0.97,"tau_sweep":[{"tau":0.5,"update":1.0,"rephrase":0.6894444444444444,"same_subject_keep":0.18604651162790697},{"tau":0.6,"update":1.0,"rephrase":0.6894444444444444,"same_subject_keep":0.28294573643410853},{"tau":0.7,"update":1.0,"rephrase":0.6888888888888889,"same_subject_keep":0.3643410852713178},{"tau":0.75,"update":1.0,"rephrase":0.635,"same_subject_keep":0.375968992248062},{"tau":0.8,"update":1.0,"rephrase":0.5611111111111111,"same_subject_keep":0.375968992248062},{"tau":0.85,"update":1.0,"rephrase":0.5161111111111111,"same_subject_keep":0.375968992248062},{"tau":0.9,"update":1.0,"rephrase":0.40055555555555555,"same_subject_keep":0.3798449612403101},{"tau":0.93,"update":1.0,"rephrase":0.24388888888888888,"same_subject_keep":0.4069767441860465},{"tau":0.95,"update":1.0,"rephrase":0.14888888888888888,"same_subject_keep":0.5581395348837209},{"tau":0.97,"update":1.0,"rephrase":0.10722222222222222,"same_subject_keep":0.8604651162790697}],"gate_ablation":{"subject+key":{"update":1.0,"rephrase":0.104,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.9233333333333333,"natural_text":1.0},"loc_keep":0.9744444444444444},"key_only":{"update":1.0,"rephrase":0.050666666666666665,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.5766666666666667,"natural_text":1.0},"loc_keep":0.5255555555555556},"subject_only":{"update":1.0,"rephrase":0.814,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.0,"natural_text":1.0},"loc_keep":0.6666666666666666}},"meta":{"n_edits":11000,"n_reedits":1000,"example":[["Kridri Shilenshi works for","The employer of Kridri Shilenshi is","Kridri Shilenshi is employed by","Kridri Shilenshi has a job at"],"Intel"],"ckpt":"/home/user/data/runs/table_d128.pt"},"edit_layer":{"curve":[{"edits":1000,"update":1.0,"rephrase":0.08866666666666667,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.98,"natural_text":1.0},"loc_keep":0.9933333333333333,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.25846195220947266},{"edits":2000,"update":1.0,"rephrase":0.10533333333333333,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.9733333333333334,"natural_text":1.0},"loc_keep":0.9911111111111112,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.24777162075042725},{"edits":3000,"update":1.0,"rephrase":0.12466666666666666,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.97,"natural_text":1.0},"loc_keep":0.9899999999999999,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.2694690227508545},{"edits":4000,"update":1.0,"rephrase":0.10466666666666667,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.97,"natural_text":1.0},"loc_keep":0.9899999999999999,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.26169270277023315},{"edits":5000,"update":1.0,"rephrase":0.10533333333333333,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.9666666666666667,"natural_text":1.0},"loc_keep":0.9888888888888889,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.27169575691223147},{"edits":6000,"update":1.0,"rephrase":0.11066666666666666,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.96,"natural_text":1.0},"loc_keep":0.9866666666666667,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.27395959695180255},{"edits":7000,"update":1.0,"rephrase":0.124,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.9533333333333334,"natural_text":1.0},"loc_keep":0.9844444444444443,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.2812474455152239},{"edits":8000,"update":1.0,"rephrase":0.12133333333333333,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.94,"natural_text":1.0},"loc_keep":0.98,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.2785029411315918},{"edits":9000,"update":1.0,"rephrase":0.09533333333333334,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.93,"natural_text":1.0},"loc_keep":0.9766666666666667,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.2793961101108127},{"edits":10000,"update":1.0,"rephrase":0.11266666666666666,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.9266666666666666,"natural_text":1.0},"loc_keep":0.9755555555555556,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.27939586639404296},{"edits":11000,"update":1.0,"rephrase":0.124,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.9233333333333333,"natural_text":1.0},"loc_keep":0.9744444444444444,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.2799979123202237}],"final":{"edits":11000,"update":1.0,"rephrase":0.124,"recent_batch_update":1.0,"loc":{"unedited_subject":1.0,"same_subject_other_relation":0.9233333333333333,"natural_text":1.0},"loc_keep":0.9744444444444444,"ppl":586.1401493915861,"ppl_change_pct":0.0,"ms_per_fact":0.2799979123202237},"reedit_update":1.0},"finetune":{"curve":[{"edits":1000,"update":0.094,"rephrase":0.04133333333333333,"recent_batch_update":0.16,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.09333333333333334},"loc_keep":0.031111111111111114,"ppl":2591.0225836227664,"ppl_change_pct":342.04830300607284,"ms_per_fact":53.09982228279114},{"edits":2000,"update":0.06,"rephrase":0.038,"recent_batch_update":0.09,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.07333333333333333},"loc_keep":0.024444444444444446,"ppl":3989.8425155475225,"ppl_change_pct":580.6976999765299,"ms_per_fact":50.36987507343292},{"edits":3000,"update":0.042,"rephrase":0.030666666666666665,"recent_batch_update":0.15,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.06},"loc_keep":0.02,"ppl":7591.7551073923605,"ppl_change_pct":1195.21158297595,"ms_per_fact":54.4931378364563},{"edits":4000,"update":0.066,"rephrase":0.04066666666666666,"recent_batch_update":0.12,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.056666666666666664},"loc_keep":0.01888888888888889,"ppl":18574.283944034996,"ppl_change_pct":3068.915141423961,"ms_per_fact":55.29423826932907},{"edits":5000,"update":0.074,"rephrase":0.05,"recent_batch_update":0.15,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.056666666666666664},"loc_keep":0.01888888888888889,"ppl":21049.927928076024,"ppl_change_pct":3491.2789714074124,"ms_per_fact":55.66452379226685},{"edits":6000,"update":0.054,"rephrase":0.028666666666666667,"recent_batch_update":0.15,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.043333333333333335},"loc_keep":0.014444444444444446,"ppl":48830.46162521687,"ppl_change_pct":8230.850851268751,"ms_per_fact":55.28502635161082},{"edits":7000,"update":0.062,"rephrase":0.038,"recent_batch_update":0.1,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.03666666666666667},"loc_keep":0.012222222222222223,"ppl":33648.351097894505,"ppl_change_pct":5640.666482721158,"ms_per_fact":53.67698846544538},{"edits":8000,"update":0.05,"rephrase":0.034,"recent_batch_update":0.12,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.03},"loc_keep":0.01,"ppl":90012.47109512132,"ppl_change_pct":15256.817168821199,"ms_per_fact":53.51550009846687},{"edits":9000,"update":0.066,"rephrase":0.030666666666666665,"recent_batch_update":0.13,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.03},"loc_keep":0.01,"ppl":74793.61672068435,"ppl_change_pct":12660.364018455344,"ms_per_fact":53.54526323742337},{"edits":10000,"update":0.05,"rephrase":0.030666666666666665,"recent_batch_update":0.1414141414141414,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.04},"loc_keep":0.013333333333333334,"ppl":108456.57209584786,"ppl_change_pct":18403.522102764306,"ms_per_fact":53.45220310688019},{"edits":11000,"update":0.058,"rephrase":0.028666666666666667,"recent_batch_update":0.11,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.03},"loc_keep":0.01,"ppl":83304.25080713967,"ppl_change_pct":14112.343394938829,"ms_per_fact":54.36497840014371}],"final":{"edits":11000,"update":0.058,"rephrase":0.028666666666666667,"recent_batch_update":0.11,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.03},"loc_keep":0.01,"ppl":83304.25080713967,"ppl_change_pct":14112.343394938829,"ms_per_fact":54.36497840014371},"reedit_update":0.068},"lora":{"curve":[{"edits":1000,"update":0.04,"rephrase":0.011333333333333334,"recent_batch_update":0.14,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.22},"loc_keep":0.07333333333333333,"ppl":1573.5694864790798,"ppl_change_pct":168.46300976181996,"ms_per_fact":45.662182092666626},{"edits":2000,"update":0.06,"rephrase":0.021333333333333333,"recent_batch_update":0.1,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.2},"loc_keep":0.06666666666666667,"ppl":2500.559886239734,"ppl_change_pct":326.6146737832782,"ms_per_fact":45.31667149066925},{"edits":3000,"update":0.074,"rephrase":0.024666666666666667,"recent_batch_update":0.13,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.016666666666666666,"natural_text":0.13666666666666666},"loc_keep":0.05111111111111111,"ppl":2968.3012652813086,"ppl_change_pct":406.4149364895764,"ms_per_fact":50.66522320111593},{"edits":4000,"update":0.046,"rephrase":0.010666666666666666,"recent_batch_update":0.09,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.006666666666666667,"natural_text":0.16333333333333333},"loc_keep":0.056666666666666664,"ppl":3663.168536559984,"ppl_change_pct":524.9646164594519,"ms_per_fact":50.057241797447205},{"edits":5000,"update":0.054,"rephrase":0.018,"recent_batch_update":0.14,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.02,"natural_text":0.12},"loc_keep":0.04666666666666666,"ppl":4118.206629587889,"ppl_change_pct":602.5976012499043,"ms_per_fact":50.68633451461792},{"edits":6000,"update":0.054,"rephrase":0.024666666666666667,"recent_batch_update":0.1,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.05333333333333334,"natural_text":0.13666666666666666},"loc_keep":0.06333333333333334,"ppl":4942.81396756086,"ppl_change_pct":743.2819305573086,"ms_per_fact":50.396521846453346},{"edits":7000,"update":0.044,"rephrase":0.03866666666666667,"recent_batch_update":0.11,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.02,"natural_text":0.13},"loc_keep":0.049999999999999996,"ppl":4422.905759861491,"ppl_change_pct":654.5816072235405,"ms_per_fact":48.959144183567595},{"edits":8000,"update":0.05,"rephrase":0.030666666666666665,"recent_batch_update":0.12,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0033333333333333335,"natural_text":0.12333333333333334},"loc_keep":0.042222222222222223,"ppl":4815.186216210526,"ppl_change_pct":721.5076584002466,"ms_per_fact":48.555170118808746},{"edits":9000,"update":0.044,"rephrase":0.022,"recent_batch_update":0.09,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.13},"loc_keep":0.043333333333333335,"ppl":5071.159633382938,"ppl_change_pct":765.1786844233083,"ms_per_fact":49.90571061770121},{"edits":10000,"update":0.038,"rephrase":0.023333333333333334,"recent_batch_update":0.08080808080808081,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.04666666666666667,"natural_text":0.12},"loc_keep":0.05555555555555555,"ppl":7173.7949852032,"ppl_change_pct":1123.9043840708753,"ms_per_fact":50.50691983699799},{"edits":11000,"update":0.05,"rephrase":0.022,"recent_batch_update":0.08,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.06,"natural_text":0.1},"loc_keep":0.05333333333333334,"ppl":8061.29565773517,"ppl_change_pct":1275.318798089979,"ms_per_fact":51.09959194876931}],"final":{"edits":11000,"update":0.05,"rephrase":0.022,"recent_batch_update":0.08,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.06,"natural_text":0.1},"loc_keep":0.05333333333333334,"ppl":8061.29565773517,"ppl_change_pct":1275.318798089979,"ms_per_fact":51.09959194876931},"reedit_update":0.056},"grid":{"finetune|0.0003|10|0":{"edits":600,"update":0.085,"rephrase":0.028888888888888888,"recent_batch_update":0.11,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.006666666666666667,"natural_text":0.15333333333333332},"loc_keep":0.05333333333333332,"ppl":1597.9814662332094,"ppl_change_pct":172.62788053197096,"ms_per_fact":48.704210917154946,"score":0.06916666666666667},"finetune|0.0003|10|1":{"edits":600,"update":0.08,"rephrase":0.02,"recent_batch_update":0.15,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.1,"natural_text":0.5466666666666666},"loc_keep":0.21555555555555553,"ppl":680.5115077239967,"ppl_change_pct":16.100476725637748,"ms_per_fact":59.42598541577657,"score":0.14777777777777776},"finetune|0.0003|30|0":{"edits":600,"update":0.17833333333333334,"rephrase":0.04722222222222222,"recent_batch_update":0.54,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.006666666666666667,"natural_text":0.10666666666666667},"loc_keep":0.03777777777777778,"ppl":4779.022005110468,"ppl_change_pct":715.3377669267488,"ms_per_fact":143.4795320034027,"score":0.10805555555555556},"finetune|0.0003|30|1":{"edits":600,"update":0.19166666666666668,"rephrase":0.042222222222222223,"recent_batch_update":0.53,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.05333333333333334,"natural_text":0.5333333333333333},"loc_keep":0.19555555555555557,"ppl":698.9731774983358,"ppl_change_pct":19.250179026956342,"ms_per_fact":210.3146743774414,"score":0.19361111111111112},"finetune|0.001|10|0":{"edits":600,"update":0.09166666666666666,"rephrase":0.042777777777777776,"recent_batch_update":0.18,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.10666666666666667},"loc_keep":0.035555555555555556,"ppl":8627.622130574164,"ppl_change_pct":1371.9384330743494,"ms_per_fact":56.6224730014801,"score":0.0636111111111111},"finetune|0.001|10|1":{"edits":600,"update":0.09833333333333333,"rephrase":0.03888888888888889,"recent_batch_update":0.2,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.46},"loc_keep":0.15333333333333335,"ppl":810.364271502862,"ppl_change_pct":38.2543530491847,"ms_per_fact":67.68908460934956,"score":0.12583333333333335},"finetune|0.001|30|0":{"edits":600,"update":0.2833333333333333,"rephrase":0.0961111111111111,"recent_batch_update":1.0,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.04666666666666667},"loc_keep":0.015555555555555557,"ppl":428698.8292683525,"ppl_change_pct":73039.30460374404,"ms_per_fact":156.7364545663198,"score":0.14944444444444444},"finetune|0.001|30|1":{"edits":600,"update":0.31,"rephrase":0.08833333333333333,"recent_batch_update":1.0,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.02666666666666667,"natural_text":0.4266666666666667},"loc_keep":0.1511111111111111,"ppl":822.2042360836625,"ppl_change_pct":40.27434171453895,"ms_per_fact":194.1135827700297,"score":0.23055555555555557},"lora|0.001|10|0":{"edits":600,"update":0.008333333333333333,"rephrase":0.01,"recent_batch_update":0.0,"loc":{"unedited_subject":0.1,"same_subject_other_relation":0.06666666666666667,"natural_text":0.36},"loc_keep":0.17555555555555555,"ppl":852.6386481731,"ppl_change_pct":45.46668557991457,"ms_per_fact":47.04507867495219,"score":0.09194444444444444},"lora|0.001|10|1":{"edits":600,"update":0.015,"rephrase":0.01,"recent_batch_update":0.0,"loc":{"unedited_subject":0.11333333333333333,"same_subject_other_relation":0.08,"natural_text":0.6466666666666666},"loc_keep":0.27999999999999997,"ppl":641.0941791069671,"ppl_change_pct":9.375578481089093,"ms_per_fact":64.24525221188863,"score":0.1475},"lora|0.001|30|0":{"edits":600,"update":0.08166666666666667,"rephrase":0.020555555555555556,"recent_batch_update":0.17,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.02666666666666667,"natural_text":0.22},"loc_keep":0.08222222222222222,"ppl":1941.6585081080002,"ppl_change_pct":231.26181684080905,"ms_per_fact":146.67182485262552,"score":0.08194444444444444},"lora|0.001|30|1":{"edits":600,"update":0.07166666666666667,"rephrase":0.015555555555555555,"recent_batch_update":0.15,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.14666666666666667,"natural_text":0.64},"loc_keep":0.2622222222222222,"ppl":669.0124225978116,"ppl_change_pct":14.13864470677311,"ms_per_fact":177.30969071388245,"score":0.16694444444444442},"lora|0.003|10|0":{"edits":600,"update":0.023333333333333334,"rephrase":0.011666666666666667,"recent_batch_update":0.04,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.02666666666666667,"natural_text":0.22},"loc_keep":0.08222222222222222,"ppl":1663.022574224288,"ppl_change_pct":183.7243918456203,"ms_per_fact":50.71478803952535,"score":0.05277777777777778},"lora|0.003|10|1":{"edits":600,"update":0.041666666666666664,"rephrase":0.012777777777777779,"recent_batch_update":0.06,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.1,"natural_text":0.6333333333333333},"loc_keep":0.24444444444444444,"ppl":681.3036456863637,"ppl_change_pct":16.23562153071366,"ms_per_fact":64.50047969818115,"score":0.14305555555555555},"lora|0.003|30|0":{"edits":600,"update":0.13,"rephrase":0.03333333333333333,"recent_batch_update":0.44,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.0,"natural_text":0.11333333333333333},"loc_keep":0.03777777777777778,"ppl":5422.959958757896,"ppl_change_pct":825.198515131054,"ms_per_fact":165.89559038480124,"score":0.08388888888888889},"lora|0.003|30|1":{"edits":600,"update":0.135,"rephrase":0.023333333333333334,"recent_batch_update":0.43,"loc":{"unedited_subject":0.0,"same_subject_other_relation":0.10666666666666667,"natural_text":0.5133333333333333},"loc_keep":0.20666666666666667,"ppl":727.6481258708434,"ppl_change_pct":24.14234490268969,"ms_per_fact":175.64650893211365,"score":0.17083333333333334}}}};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d = 0) => v.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+function scale(dom, rng, log) {
+  const [a, b] = log ? dom.map(Math.log10) : dom;
+  const f = v => rng[0] + ((log ? Math.log10(v) : v) - a) / (b - a) * (rng[1] - rng[0]);
+  f.dom = dom; f.log = log; return f;
+}
+function ticks(dom, log, n = 5) {
+  if (log) {
+    const out = []; const lo = Math.floor(Math.log10(dom[0])), hi = Math.ceil(Math.log10(dom[1]));
+    for (let e = lo; e <= hi; e++) for (const m of (hi - lo <= 1 ? [1, 2, 3, 5] : hi - lo <= 2 ? [1, 2, 5] : [1])) { const v = m * 10 ** e; if (v >= dom[0] * 0.999 && v <= dom[1] * 1.001) out.push(v); }
+    return out;
+  }
+  const step0 = (dom[1] - dom[0]) / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const out = []; for (let v = Math.ceil(dom[0] / step) * step; v <= dom[1] + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+const short = v => v >= 1e6 ? fmt(v / 1e6, v % 1e6 ? 1 : 0) + "M" : v >= 1e3 ? fmt(v / 1e3, v % 1e3 ? 1 : 0) + "k" : (v < 1 && v > 0 ? (v >= 0.1 ? fmt(v, 1) : String(+v.toPrecision(2))) : fmt(v, v % 1 ? 1 : 0));
+
+/* Line / point chart. series: {name, color, dash, points: [[x,y,label?]], marker, line} */
+function lineChart(id, series, o) {
+  const host = document.getElementById(id); if (!host) return;
+  const W = Math.max(260, host.clientWidth || o.w || 640), H = Math.round(Math.min(o.h || 300, Math.max(200, W * 0.72))), m = { t: 12, r: Math.min(o.r || 18, W * 0.3), b: 40, l: o.l || 56 };
+  const xs = series.flatMap(s => s.points.map(p => p[0])), ys = series.flatMap(s => s.points.map(p => p[1])).concat(o.yExtra || []);
+  const xd = o.xd || [Math.min(...xs), Math.max(...xs)], yd = o.yd || (o.ylog ? [Math.min(...ys) * 0.9, Math.max(...ys) * 1.1] : [Math.min(...ys), Math.max(...ys)]);
+  const x = scale(xd, [m.l, W - m.r], o.xlog), y = scale(yd, [H - m.b, m.t], o.ylog);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria || "" }, host);
+  const cid = "clip-" + id; const cp = el("clipPath", { id: cid }, el("defs", {}, svg));
+  el("rect", { x: m.l - 10, y: m.t - 10, width: W - m.l - m.r + 20, height: H - m.t - m.b + 10 }, cp);
+  const g = el("g", { class: "grid" }, svg);
+  const yt = o.yticks || ticks(yd, o.ylog), xt = o.xticks || ticks(xd, o.xlog);
+  yt.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, g); const t = el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg); t.textContent = (o.yfmt || short)(v); });
+  xt.forEach(v => { const t = el("text", { x: x(v), y: H - m.b + 18, "text-anchor": "middle" }, svg); t.textContent = (o.xfmt || short)(v); });
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--ink-3") }, svg);
+  if (o.xlabel) { const t = el("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, svg); t.textContent = o.xlabel; }
+  if (o.ylabel) { const t = el("text", { x: -(m.t + H - m.b) / 2, y: 13, transform: "rotate(-90)", "text-anchor": "middle" }, svg); t.textContent = o.ylabel; }
+  (o.hlines || []).forEach(h => { el("line", { x1: m.l, x2: W - m.r, y1: y(h.y), y2: y(h.y), stroke: h.color, "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg); });
+  (o.vlines || []).forEach(v => { el("line", { x1: x(v.x), x2: x(v.x), y1: m.t, y2: H - m.b, stroke: css("--ink-3"), "stroke-dasharray": "2 3" }, svg); const t = el("text", { x: x(v.x) + 5, y: m.t + 10 }, svg); t.textContent = v.label; });
+  const pts = [];
+  series.forEach(s => {
+    if (s.line !== false && s.points.length > 1) el("path", { "clip-path": `url(#${cid})`, d: s.points.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join(""), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-dasharray": s.dash === "dash" ? "6 4" : s.dash === "dot" ? "2 3" : "", "stroke-linejoin": "round" }, svg);
+    s.points.forEach(p => {
+      if (s.marker !== false) {
+        if (s.marker === "star") el("path", { d: star(x(p[0]), y(p[1]), 9), fill: s.color, stroke: css("--surface"), "stroke-width": 1.5 }, svg);
+        else el("circle", { cx: x(p[0]), cy: y(p[1]), r: s.r || 4, fill: s.color, stroke: css("--surface"), "stroke-width": 2 }, svg);
+      }
+      if (p[2] && s.labels && (W >= 560 || s.labels === "always")) { const t = el("text", { x: x(p[0]) + 10, y: y(p[1]) - 8 }, svg); t.textContent = p[2]; t.style.fill = css("--ink"); }
+      pts.push({ px: x(p[0]), py: y(p[1]), s, p });
+    });
+  });
+  hover(host, svg, pts, W, o);
+}
+function star(cx, cy, r) { let d = ""; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1); } return d + "Z"; }
+function hover(host, svg, pts, W, o) {
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; host.appendChild(tip);
+  const ring = el("circle", { r: 7, fill: "none", stroke: css("--ink"), "stroke-width": 1.5, visibility: "hidden" }, svg);
+  function move(ev) {
+    const r = svg.getBoundingClientRect(), k = W / r.width, mx = (ev.clientX - r.left) * k, my = (ev.clientY - r.top) * k;
+    let best = null, bd = 1e9; pts.forEach(q => { const d = Math.hypot(q.px - mx, q.py - my); if (d < bd) { bd = d; best = q; } });
+    if (!best || bd > 40) { tip.hidden = true; ring.setAttribute("visibility", "hidden"); return; }
+    ring.setAttribute("cx", best.px); ring.setAttribute("cy", best.py); ring.setAttribute("visibility", "visible");
+    tip.innerHTML = `<span class="swatch" style="background:${best.s.color}"></span>${best.s.name}<br>${(o.tipfmt || ((p) => `${short(p[0])} → ${fmt(p[1], 2)}`))(best.p)}`;
+    tip.hidden = false;
+    const left = best.px / k, top = best.py / k;
+    tip.style.left = Math.min(Math.max(0, left + 12), r.width - tip.offsetWidth) + "px"; tip.style.top = Math.max(0, top - tip.offsetHeight - 10) + "px";
+  }
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerleave", () => { tip.hidden = true; ring.setAttribute("visibility", "hidden"); });
+}
+function barChart(id, rows, o) {
+  const host = document.getElementById(id); if (!host) return;
+  const W = Math.max(260, host.clientWidth || o.w || 640), rowH = o.rowH || 30, m = { t: 6, r: W < 500 ? 70 : 110, b: 34, l: Math.min(o.l || 130, W * 0.36) }, H = m.t + m.b + rows.length * rowH;
+  const vals = rows.map(r => r.v); const xd = o.xd || [o.xlog ? 1 : 0, Math.max(...vals) * (o.xlog ? 1.5 : 1.08)];
+  const x = scale(xd, [m.l, W - m.r], o.xlog);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria || "" }, host);
+  const g = el("g", { class: "grid" }, svg);
+  (o.xticks || ticks(xd, o.xlog)).forEach(v => { el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, g); const t = el("text", { x: x(v), y: H - m.b + 16, "text-anchor": "middle" }, svg); t.textContent = (o.xfmt || short)(v); });
+  if (o.xlabel) { const t = el("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle" }, svg); t.textContent = o.xlabel; }
+  const pts = [];
+  rows.forEach((r, i) => {
+    const yy = m.t + i * rowH + 5, h = rowH - 10, x0 = x(xd[0]), x1 = x(Math.max(r.v, xd[0]));
+    el("rect", { x: x0, y: yy, width: Math.max(1, x1 - x0), height: h, rx: 3, fill: r.color || css("--s1") }, svg);
+    const lab = el("text", { x: m.l - 8, y: yy + h / 2 + 4, "text-anchor": "end" }, svg); lab.textContent = r.label; lab.style.fill = css("--ink");
+    const val = el("text", { x: x1 + 6, y: yy + h / 2 + 4 }, svg); val.textContent = r.text; val.style.fill = css("--ink");
+    pts.push({ px: x1, py: yy + h / 2, s: { name: r.label, color: r.color || css("--s1") }, p: [r.v, r.v, r.tip || r.text] });
+  });
+  hover(host, svg, pts, W, { tipfmt: p => p[2] });
+}
+function legend(id, items) { const h = document.getElementById(id); if (!h) return; h.innerHTML = items.map(i => `<span><i class="${i.dash || ""}" style="border-color:${i.color}"></i>${i.name}</span>`).join(""); }
+function table(id, head, rows, hl = []) {
+  const h = document.getElementById(id); if (!h) return;
+  h.innerHTML = `<table><thead><tr>${head.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${hl.includes(i) ? "hl" : ""}">${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+function render() {
+  document.querySelectorAll(".chart, #ch-edit").forEach(e => e.innerHTML = "");
+  const S1 = css("--s1"), S2 = css("--s2"), S3 = css("--s3"), S4 = css("--s4"), INK3 = css("--ink-3");
+  const P = D.ppl, pct = v => fmt(100 * v, 1) + "%";
+  // A1 curves
+  const cv = [["base_d128", "baseline d=128", S2, ""], ["base_d256", "baseline d=256 (3.2× params)", S4, "dot"], ["table_d128_D19M", "tables from 19M tokens, d=128", S3, "dash"], ["table_d128", "tables from 150M tokens, d=128", S1, ""]];
+  legend("lg-curves", cv.filter(c => D.curves[c[0]]).map(c => ({ name: c[1], color: c[2], dash: c[3] })));
+  lineChart("ch-curves", cv.filter(c => D.curves[c[0]]).map(c => ({ name: c[1], color: c[2], dash: c[3], marker: false, points: D.curves[c[0]] })),
+    { w: 900, h: 330, xd: [0, 30e6], yd: [3.5, 5.6], xlabel: "training tokens", ylabel: "validation loss (nats/token)", aria: "Validation loss versus training tokens", tipfmt: p => `${short(p[0])} tokens → ${fmt(p[1], 3)} nats` });
+  // A2 scale
+  const bases = Object.keys(P).filter(k => k.startsWith("base_")).sort((a, b) => P[a].params - P[b].params);
+  const tabs = [["table_d128", "tables, d=128", S1, "star"], ["table_d192", "tables, d=192", S1, "star"], ["table_d128_D19M", "tables from 19M tokens", S3, "dot"]].filter(t => P[t[0]]);
+  legend("lg-scale", [{ name: "baselines without tables", color: S2 }, { name: "table models (150M-token tables)", color: S1 }, { name: "table model, 19M-token tables", color: S3 }]);
+  lineChart("ch-scale", [{ name: "baselines", color: S2, points: bases.map(b => [P[b].params, P[b].word_ppl, "d=" + b.split("d")[1]]), labels: "always" }]
+    .concat(tabs.map(t => ({ name: t[1], color: t[2], marker: t[3] === "star" ? "star" : undefined, r: 6, line: false, points: [[P[t[0]].params, P[t[0]].word_ppl, t[1]]], labels: true }))),
+    { w: 900, h: 340, xlog: true, ylog: true, yd: [500, 3200], xd: [7e5, Math.max(...bases.map(b => P[b].params)) * 1.6], yticks: [500, 700, 1000, 1500, 2000, 3000], xticks: [1e6, 2e6, 5e6, 1e7].filter(v => v < Math.max(...bases.map(b => P[b].params)) * 1.6), xlabel: "trained parameters (log)", ylabel: "word-level perplexity (log)", r: 150, aria: "Perplexity versus parameters", tipfmt: p => `${short(p[0])} params → ppl ${fmt(p[1], 0)}` });
+  const rowsP = bases.map(b => ["baseline d=" + b.split("d")[1], short(P[b].params), fmt(P[b].word_ppl, 0), fmt(P[b].token_ppl, 1), "–"])
+    .concat([["tables d=128", "table_d128", "base_d128"], ["tables d=128, 19M-token tables", "table_d128_D19M", "base_d128"], ["tables d=192", "table_d192", "base_d192"]].filter(t => P[t[1]]).map(t => [t[0], short(P[t[1]].params), fmt(P[t[1]].word_ppl, 0), fmt(P[t[1]].token_ppl, 1), "−" + fmt(100 * (1 - P[t[1]].word_ppl / P[t[2]].word_ppl), 1) + "%"]));
+  table("tb-ppl", ["model", "trained params", "word ppl", "token ppl", "vs same-width baseline"], rowsP, [bases.length, bases.length + 2]);
+  // B
+  const B = D.exp_b, full = B.full.word_ppl;
+  const prune = Object.keys(B).filter(k => k.startsWith("prune_")).map(k => [+k.split("_")[1], B[k].word_ppl]).concat([[1, full]]).sort((a, b) => a[0] - b[0]);
+  const csz = { D19M: 18.75e6, D37M: 37.5e6, D75M: 75e6, D150M: 150e6, D300M: 300e6, D600M: 600e6 };
+  const corp = Object.keys(B).filter(k => k.startsWith("corpus_")).map(k => [csz[k.split("_")[1]], B[k].word_ppl]).sort((a, b) => a[0] - b[0]);
+  const hb = [{ y: B.base_d128.word_ppl, color: S2 }];
+  legend("lg-b", [{ name: "table model, tables changed after training", color: S1 }, { name: "baseline d=128, no tables", color: S2, dash: "dash" }]);
+  const fracs = ["1/64", "1/32", "1/16", "1/8", "1/4", "1/2", "1"];
+  lineChart("ch-prune", [{ name: "pruned tables", color: S1, points: prune }], { xlog: true, ylog: true, yd: [500, 3600], yticks: [500, 700, 1000, 1500, 2000, 3000], xticks: prune.map(p => p[0]), xfmt: v => fracs[Math.round(Math.log2(v)) + 6], hlines: hb, xlabel: "fraction F of entries kept", ylabel: "word-level perplexity", w: 460, h: 280, aria: "Perplexity versus fraction of table entries kept", tipfmt: p => `F = ${fracs[Math.round(Math.log2(p[0])) + 6]} → ppl ${fmt(p[1], 0)}` });
+  lineChart("ch-corpus", [{ name: "swapped tables", color: S1, points: corp }], { xlog: true, ylog: true, yd: [500, 3600], yticks: [500, 700, 1000, 1500, 2000, 3000], xticks: corp.map(p => p[0]), hlines: hb, vlines: [{ x: 150e6, label: "used in training" }], xlabel: "tokens the tables were compiled from", ylabel: "word-level perplexity", w: 460, h: 280, aria: "Perplexity versus table corpus size", tipfmt: p => `${short(p[0])} tokens → ppl ${fmt(p[1], 0)}` });
+  const names = { ngram: "n-gram (4)", in_context: "in-context (2)", skip: "skip-gram (3)", synonym: "synonym (1)", concept: "concept (1)", all: "all 11 channels" };
+  const ab = Object.keys(B).filter(k => k.startsWith("ablate_")).map(k => ({ label: names[k.slice(7)], v: 100 * (B[k].word_ppl / full - 1), ppl: B[k].word_ppl })).sort((a, b) => b.v - a.v)
+    .map(r => ({ ...r, text: "+" + fmt(r.v, 0) + "%", tip: `ppl ${fmt(full, 0)} → ${fmt(r.ppl, 0)}` }));
+  barChart("ch-ablate", ab, { w: 900, xlog: true, xd: [1, 2e5], xticks: [1, 10, 100, 1000, 10000, 100000], xfmt: v => short(v) + "%", xlabel: "perplexity increase (log scale)", aria: "Channel ablation" });
+  // where tables help
+  const A = D.analysis;
+  if (A) {
+    barChart("ch-freq", A.target_frequency.map(r => ({ label: r.bucket, v: -r.delta, text: fmt(-r.delta, 2), tip: `${fmt(r.base_nll, 2)} → ${fmt(r.table_nll, 2)} nats` })), { w: 460, l: 130, xd: [0, 0.8], xticks: [0, 0.2, 0.4, 0.6, 0.8], xlabel: "nats per token saved", aria: "Loss reduction by token frequency" });
+    const ctx = [...A.ng4_hit, ...A.repeat].map(r => ({ label: { "4-gram context in table": "4-gram in table", "4-gram context unseen": "4-gram unseen", "target seen earlier in window": "repeated token", "new token": "new token" }[r.bucket], v: -r.delta, text: fmt(-r.delta, 2) + ` (${fmt(100 * r.share, 0)}% of tokens)`, tip: `${fmt(r.base_nll, 2)} → ${fmt(r.table_nll, 2)} nats` }));
+    barChart("ch-ctx", ctx, { w: 460, l: 120, xd: [0, 0.9], xticks: [0, 0.3, 0.6, 0.9], xlabel: "nats per token saved", aria: "Loss reduction by context type" });
+  }
+  // C
+  const C = D.exp_c;
+  const meth = [["edit_layer", "edit layer (no training)", S1, ""], ["finetune", "fine-tuning", S2, ""], ["finetune_tuned", "fine-tuning, tuned", S2, "dash"], ["lora", "LoRA", S3, ""], ["lora_tuned", "LoRA, tuned", S3, "dash"]].filter(m => C[m[0]]);
+  legend("lg-edit", meth.map(m => ({ name: m[1], color: m[2], dash: m[3] })));
+  const host = document.getElementById("ch-edit");
+  [["update", "edited facts recalled (%)"], ["rephrase", "paraphrases answered (%)"], ["loc_keep", "unrelated answers kept (%)"], ["ppl", "word-level perplexity"]].forEach(([k, t], i) => {
+    const d = document.createElement("div"); d.innerHTML = `<div class="panel-title">${t}</div><div class="chart" id="ch-edit-${i}"></div>`; host.appendChild(d);
+    lineChart(`ch-edit-${i}`, meth.map(m => ({ name: m[1], color: m[2], dash: m[3], r: 3, points: C[m[0]].curve.map(r => [r.edits, k === "ppl" ? r.ppl : 100 * r[k]]) })),
+      { w: 300, h: 210, l: 46, r: 10, xd: [0, 11000], xticks: [0, 5000, 10000], ylog: k === "ppl", yd: k === "ppl" ? [300, 2e5] : [0, 100], yticks: k === "ppl" ? [1e3, 1e4, 1e5] : [0, 25, 50, 75, 100], hlines: k === "ppl" ? [{ y: C.base.ppl, color: INK3 }] : [], xlabel: "edits", tipfmt: p => `${fmt(p[0])} edits → ${k === "ppl" ? fmt(p[1], 0) : fmt(p[1], 1) + "%"}` });
+  });
+  const fr = m => C[m].final;
+  const rowsE = meth.map(m => { const f = fr(m[0]); return [`<span class="swatch" style="background:${m[2]}"></span>${m[1]}`, fmt(f.edits), pct(f.update), pct(f.rephrase), pct(f.loc_keep), (f.ppl_change_pct >= 0 ? "+" : "") + fmt(f.ppl_change_pct, f.ppl_change_pct === 0 ? 0 : 0) + "%", fmt(f.ms_per_fact, 2) + " ms", C[m[0]].config ? `lr ${C[m[0]].config.lr}, ${C[m[0]].config.steps} steps${C[m[0]].config.replay ? ", replay" : ""}` : (m[0] === "edit_layer" ? `τ = ${C.tau}` : "untuned, 10 steps") ]; });
+  table("tb-edit", ["method", "edits", "recalled", "paraphrase", "unrelated kept", "ppl change", "cost / fact", "setting"], rowsE, [0]);
+  const el_ = fr("edit_layer");
+  document.getElementById("sc-c1").textContent = `${pct(el_.update)} recall · ${pct(el_.loc_keep)} kept · ${fmt(el_.ms_per_fact, 2)} ms/fact`;
+  document.getElementById("sc-c2").textContent = `${pct(el_.rephrase)} (τ = ${C.tau})`;
+  const wb = ["finetune", "lora", "finetune_tuned", "lora_tuned"].filter(m => C[m]);
+  const bestRecall = Math.max(...wb.map(m => fr(m).update)), minPpl = Math.min(...wb.map(m => fr(m).ppl));
+  document.getElementById("sc-c3").textContent = `≤${pct(bestRecall)} recall, ppl ≥ ${fmt(minPpl, 0)}`;
+  // tau sweep
+  const sw = C.tau_sweep;
+  legend("lg-tau", [{ name: "paraphrase answered", color: S1 }, { name: "other relation unchanged", color: S2 }, { name: "edited prompt answered", color: S3 }]);
+  lineChart("ch-tau", [{ name: "paraphrase answered", color: S1, points: sw.map(s => [s.tau, 100 * s.rephrase]) }, { name: "other relation unchanged", color: S2, points: sw.map(s => [s.tau, 100 * s.same_subject_keep]) }, { name: "edited prompt answered", color: S3, points: sw.map(s => [s.tau, 100 * s.update]) }],
+    { w: 460, h: 260, xd: [0.5, 0.97], yd: [0, 100], xticks: [0.5, 0.6, 0.7, 0.8, 0.9], xfmt: v => fmt(v, 1), yfmt: v => v + "%", vlines: [{ x: C.tau, label: "τ" }], xlabel: "cosine threshold τ", aria: "Tau sweep", tipfmt: p => `τ = ${p[0]} → ${fmt(p[1], 1)}%` });
+  const K = D.key_probe;
+  if (K) {
+    const order = ["base_d96", "base_d128", "base_d192", "base_d256", "base_d384", "table_d128_D19M", "table_d128", "table_d192"].filter(k => K[k]);
+    const rows = order.map(k => { const best = Object.entries(K[k]).sort((a, b) => b[1].auc_para_vs_other - a[1].auc_para_vs_other)[0]; const params = P[k] ? P[k].params : 0;
+      return { label: k.replace("base_", "baseline ").replace("table_", "tables ").replace("_D19M", " (19M)"), v: best[1].auc_para_vs_other, text: fmt(best[1].auc_para_vs_other, 2), tip: `best key ${best[0]}; paper key ${fmt(K[k].final_w1.auc_para_vs_other, 2)}`, color: k.startsWith("table") ? S1 : S2 }; });
+    barChart("ch-key", rows, { w: 460, l: 140, rowH: 26, xd: [0, 1], xticks: [0, 0.25, 0.5, 0.75, 1], xfmt: v => fmt(v, 2), xlabel: "AUC (0.5 = chance)", aria: "Key quality by model" });
+  } else document.getElementById("key-note").textContent = "Probe results pending.";
+  // gate ablation
+  const G = C.gate_ablation;
+  table("tb-gate", ["gates", "recalled", "paraphrase", "unedited subject kept", "other relation kept", "natural text kept"],
+    [["subject + key", "subject+key"], ["subject only", "subject_only"], ["key only", "key_only"]].map(([n, k]) => [n, pct(G[k].update), pct(G[k].rephrase), pct(G[k].loc.unedited_subject), pct(G[k].loc.same_subject_other_relation), pct(G[k].loc.natural_text)]), [0]);
+}
+render();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

@@ -1,0 +1,678 @@
+{
+ "meta": {
+  "n_edits": 11000,
+  "n_reedits": 1000,
+  "example": [
+   [
+    "Kridri Shilenshi works for",
+    "The employer of Kridri Shilenshi is",
+    "Kridri Shilenshi is employed by",
+    "Kridri Shilenshi has a job at"
+   ],
+   "Intel"
+  ],
+  "ckpt": "/home/user/data/runs/table_d128.pt"
+ },
+ "base": {
+  "ppl": 586.1401493915861,
+  "loc": {
+   "unedited_subject": 1.0,
+   "same_subject_other_relation": 1.0,
+   "natural_text": 1.0
+  },
+  "efficacy": [
+   0.0,
+   0.0013333333333333333
+  ]
+ },
+ "tau_sweep": [
+  {
+   "tau": 0.5,
+   "update": 1.0,
+   "rephrase": 0.6894444444444444,
+   "same_subject_keep": 0.18604651162790697
+  },
+  {
+   "tau": 0.6,
+   "update": 1.0,
+   "rephrase": 0.6894444444444444,
+   "same_subject_keep": 0.28294573643410853
+  },
+  {
+   "tau": 0.7,
+   "update": 1.0,
+   "rephrase": 0.6888888888888889,
+   "same_subject_keep": 0.3643410852713178
+  },
+  {
+   "tau": 0.75,
+   "update": 1.0,
+   "rephrase": 0.635,
+   "same_subject_keep": 0.375968992248062
+  },
+  {
+   "tau": 0.8,
+   "update": 1.0,
+   "rephrase": 0.5611111111111111,
+   "same_subject_keep": 0.375968992248062
+  },
+  {
+   "tau": 0.85,
+   "update": 1.0,
+   "rephrase": 0.5161111111111111,
+   "same_subject_keep": 0.375968992248062
+  },
+  {
+   "tau": 0.9,
+   "update": 1.0,
+   "rephrase": 0.40055555555555555,
+   "same_subject_keep": 0.3798449612403101
+  },
+  {
+   "tau": 0.93,
+   "update": 1.0,
+   "rephrase": 0.24388888888888888,
+   "same_subject_keep": 0.4069767441860465
+  },
+  {
+   "tau": 0.95,
+   "update": 1.0,
+   "rephrase": 0.14888888888888888,
+   "same_subject_keep": 0.5581395348837209
+  },
+  {
+   "tau": 0.97,
+   "update": 1.0,
+   "rephrase": 0.10722222222222222,
+   "same_subject_keep": 0.8604651162790697
+  }
+ ],
+ "tau": 0.97,
+ "edit_layer": {
+  "curve": [
+   {
+    "edits": 1000,
+    "update": 1.0,
+    "rephrase": 0.08866666666666667,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.98,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9933333333333333,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.25846195220947266
+   },
+   {
+    "edits": 2000,
+    "update": 1.0,
+    "rephrase": 0.10533333333333333,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.9733333333333334,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9911111111111112,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.24777162075042725
+   },
+   {
+    "edits": 3000,
+    "update": 1.0,
+    "rephrase": 0.12466666666666666,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.97,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9899999999999999,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.2694690227508545
+   },
+   {
+    "edits": 4000,
+    "update": 1.0,
+    "rephrase": 0.10466666666666667,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.97,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9899999999999999,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.26169270277023315
+   },
+   {
+    "edits": 5000,
+    "update": 1.0,
+    "rephrase": 0.10533333333333333,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.9666666666666667,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9888888888888889,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.27169575691223147
+   },
+   {
+    "edits": 6000,
+    "update": 1.0,
+    "rephrase": 0.11066666666666666,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.96,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9866666666666667,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.27395959695180255
+   },
+   {
+    "edits": 7000,
+    "update": 1.0,
+    "rephrase": 0.124,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.9533333333333334,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9844444444444443,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.2812474455152239
+   },
+   {
+    "edits": 8000,
+    "update": 1.0,
+    "rephrase": 0.12133333333333333,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.94,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.98,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.2785029411315918
+   },
+   {
+    "edits": 9000,
+    "update": 1.0,
+    "rephrase": 0.09533333333333334,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.93,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9766666666666667,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.2793961101108127
+   },
+   {
+    "edits": 10000,
+    "update": 1.0,
+    "rephrase": 0.11266666666666666,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.9266666666666666,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9755555555555556,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.27939586639404296
+   },
+   {
+    "edits": 11000,
+    "update": 1.0,
+    "rephrase": 0.124,
+    "recent_batch_update": 1.0,
+    "loc": {
+     "unedited_subject": 1.0,
+     "same_subject_other_relation": 0.9233333333333333,
+     "natural_text": 1.0
+    },
+    "loc_keep": 0.9744444444444444,
+    "ppl": 586.1401493915861,
+    "ppl_change_pct": 0.0,
+    "ms_per_fact": 0.2799979123202237
+   }
+  ],
+  "final": {
+   "edits": 11000,
+   "update": 1.0,
+   "rephrase": 0.124,
+   "recent_batch_update": 1.0,
+   "loc": {
+    "unedited_subject": 1.0,
+    "same_subject_other_relation": 0.9233333333333333,
+    "natural_text": 1.0
+   },
+   "loc_keep": 0.9744444444444444,
+   "ppl": 586.1401493915861,
+   "ppl_change_pct": 0.0,
+   "ms_per_fact": 0.2799979123202237
+  },
+  "reedit_update": 1.0
+ },
+ "finetune": {
+  "curve": [
+   {
+    "edits": 1000,
+    "update": 0.094,
+    "rephrase": 0.04133333333333333,
+    "recent_batch_update": 0.16,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.09333333333333334
+    },
+    "loc_keep": 0.031111111111111114,
+    "ppl": 2591.0225836227664,
+    "ppl_change_pct": 342.04830300607284,
+    "ms_per_fact": 53.09982228279114
+   },
+   {
+    "edits": 2000,
+    "update": 0.06,
+    "rephrase": 0.038,
+    "recent_batch_update": 0.09,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.07333333333333333
+    },
+    "loc_keep": 0.024444444444444446,
+    "ppl": 3989.8425155475225,
+    "ppl_change_pct": 580.6976999765299,
+    "ms_per_fact": 50.36987507343292
+   },
+   {
+    "edits": 3000,
+    "update": 0.042,
+    "rephrase": 0.030666666666666665,
+    "recent_batch_update": 0.15,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.06
+    },
+    "loc_keep": 0.02,
+    "ppl": 7591.7551073923605,
+    "ppl_change_pct": 1195.21158297595,
+    "ms_per_fact": 54.4931378364563
+   },
+   {
+    "edits": 4000,
+    "update": 0.066,
+    "rephrase": 0.04066666666666666,
+    "recent_batch_update": 0.12,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.056666666666666664
+    },
+    "loc_keep": 0.01888888888888889,
+    "ppl": 18574.283944034996,
+    "ppl_change_pct": 3068.915141423961,
+    "ms_per_fact": 55.29423826932907
+   },
+   {
+    "edits": 5000,
+    "update": 0.074,
+    "rephrase": 0.05,
+    "recent_batch_update": 0.15,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.056666666666666664
+    },
+    "loc_keep": 0.01888888888888889,
+    "ppl": 21049.927928076024,
+    "ppl_change_pct": 3491.2789714074124,
+    "ms_per_fact": 55.66452379226685
+   },
+   {
+    "edits": 6000,
+    "update": 0.054,
+    "rephrase": 0.028666666666666667,
+    "recent_batch_update": 0.15,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.043333333333333335
+    },
+    "loc_keep": 0.014444444444444446,
+    "ppl": 48830.46162521687,
+    "ppl_change_pct": 8230.850851268751,
+    "ms_per_fact": 55.28502635161082
+   },
+   {
+    "edits": 7000,
+    "update": 0.062,
+    "rephrase": 0.038,
+    "recent_batch_update": 0.1,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.03666666666666667
+    },
+    "loc_keep": 0.012222222222222223,
+    "ppl": 33648.351097894505,
+    "ppl_change_pct": 5640.666482721158,
+    "ms_per_fact": 53.67698846544538
+   },
+   {
+    "edits": 8000,
+    "update": 0.05,
+    "rephrase": 0.034,
+    "recent_batch_update": 0.12,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.03
+    },
+    "loc_keep": 0.01,
+    "ppl": 90012.47109512132,
+    "ppl_change_pct": 15256.817168821199,
+    "ms_per_fact": 53.51550009846687
+   },
+   {
+    "edits": 9000,
+    "update": 0.066,
+    "rephrase": 0.030666666666666665,
+    "recent_batch_update": 0.13,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.03
+    },
+    "loc_keep": 0.01,
+    "ppl": 74793.61672068435,
+    "ppl_change_pct": 12660.364018455344,
+    "ms_per_fact": 53.54526323742337
+   },
+   {
+    "edits": 10000,
+    "update": 0.05,
+    "rephrase": 0.030666666666666665,
+    "recent_batch_update": 0.1414141414141414,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.04
+    },
+    "loc_keep": 0.013333333333333334,
+    "ppl": 108456.57209584786,
+    "ppl_change_pct": 18403.522102764306,
+    "ms_per_fact": 53.45220310688019
+   },
+   {
+    "edits": 11000,
+    "update": 0.058,
+    "rephrase": 0.028666666666666667,
+    "recent_batch_update": 0.11,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.03
+    },
+    "loc_keep": 0.01,
+    "ppl": 83304.25080713967,
+    "ppl_change_pct": 14112.343394938829,
+    "ms_per_fact": 54.36497840014371
+   }
+  ],
+  "final": {
+   "edits": 11000,
+   "update": 0.058,
+   "rephrase": 0.028666666666666667,
+   "recent_batch_update": 0.11,
+   "loc": {
+    "unedited_subject": 0.0,
+    "same_subject_other_relation": 0.0,
+    "natural_text": 0.03
+   },
+   "loc_keep": 0.01,
+   "ppl": 83304.25080713967,
+   "ppl_change_pct": 14112.343394938829,
+   "ms_per_fact": 54.36497840014371
+  },
+  "reedit_update": 0.068
+ },
+ "lora": {
+  "curve": [
+   {
+    "edits": 1000,
+    "update": 0.04,
+    "rephrase": 0.011333333333333334,
+    "recent_batch_update": 0.14,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.22
+    },
+    "loc_keep": 0.07333333333333333,
+    "ppl": 1573.5694864790798,
+    "ppl_change_pct": 168.46300976181996,
+    "ms_per_fact": 45.662182092666626
+   },
+   {
+    "edits": 2000,
+    "update": 0.06,
+    "rephrase": 0.021333333333333333,
+    "recent_batch_update": 0.1,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.2
+    },
+    "loc_keep": 0.06666666666666667,
+    "ppl": 2500.559886239734,
+    "ppl_change_pct": 326.6146737832782,
+    "ms_per_fact": 45.31667149066925
+   },
+   {
+    "edits": 3000,
+    "update": 0.074,
+    "rephrase": 0.024666666666666667,
+    "recent_batch_update": 0.13,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.016666666666666666,
+     "natural_text": 0.13666666666666666
+    },
+    "loc_keep": 0.05111111111111111,
+    "ppl": 2968.3012652813086,
+    "ppl_change_pct": 406.4149364895764,
+    "ms_per_fact": 50.66522320111593
+   },
+   {
+    "edits": 4000,
+    "update": 0.046,
+    "rephrase": 0.010666666666666666,
+    "recent_batch_update": 0.09,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.006666666666666667,
+     "natural_text": 0.16333333333333333
+    },
+    "loc_keep": 0.056666666666666664,
+    "ppl": 3663.168536559984,
+    "ppl_change_pct": 524.9646164594519,
+    "ms_per_fact": 50.057241797447205
+   },
+   {
+    "edits": 5000,
+    "update": 0.054,
+    "rephrase": 0.018,
+    "recent_batch_update": 0.14,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.02,
+     "natural_text": 0.12
+    },
+    "loc_keep": 0.04666666666666666,
+    "ppl": 4118.206629587889,
+    "ppl_change_pct": 602.5976012499043,
+    "ms_per_fact": 50.68633451461792
+   },
+   {
+    "edits": 6000,
+    "update": 0.054,
+    "rephrase": 0.024666666666666667,
+    "recent_batch_update": 0.1,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.05333333333333334,
+     "natural_text": 0.13666666666666666
+    },
+    "loc_keep": 0.06333333333333334,
+    "ppl": 4942.81396756086,
+    "ppl_change_pct": 743.2819305573086,
+    "ms_per_fact": 50.396521846453346
+   },
+   {
+    "edits": 7000,
+    "update": 0.044,
+    "rephrase": 0.03866666666666667,
+    "recent_batch_update": 0.11,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.02,
+     "natural_text": 0.13
+    },
+    "loc_keep": 0.049999999999999996,
+    "ppl": 4422.905759861491,
+    "ppl_change_pct": 654.5816072235405,
+    "ms_per_fact": 48.959144183567595
+   },
+   {
+    "edits": 8000,
+    "update": 0.05,
+    "rephrase": 0.030666666666666665,
+    "recent_batch_update": 0.12,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0033333333333333335,
+     "natural_text": 0.12333333333333334
+    },
+    "loc_keep": 0.042222222222222223,
+    "ppl": 4815.186216210526,
+    "ppl_change_pct": 721.5076584002466,
+    "ms_per_fact": 48.555170118808746
+   },
+   {
+    "edits": 9000,
+    "update": 0.044,
+    "rephrase": 0.022,
+    "recent_batch_update": 0.09,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.0,
+     "natural_text": 0.13
+    },
+    "loc_keep": 0.043333333333333335,
+    "ppl": 5071.159633382938,
+    "ppl_change_pct": 765.1786844233083,
+    "ms_per_fact": 49.90571061770121
+   },
+   {
+    "edits": 10000,
+    "update": 0.038,
+    "rephrase": 0.023333333333333334,
+    "recent_batch_update": 0.08080808080808081,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.04666666666666667,
+     "natural_text": 0.12
+    },
+    "loc_keep": 0.05555555555555555,
+    "ppl": 7173.7949852032,
+    "ppl_change_pct": 1123.9043840708753,
+    "ms_per_fact": 50.50691983699799
+   },
+   {
+    "edits": 11000,
+    "update": 0.05,
+    "rephrase": 0.022,
+    "recent_batch_update": 0.08,
+    "loc": {
+     "unedited_subject": 0.0,
+     "same_subject_other_relation": 0.06,
+     "natural_text": 0.1
+    },
+    "loc_keep": 0.05333333333333334,
+    "ppl": 8061.29565773517,
+    "ppl_change_pct": 1275.318798089979,
+    "ms_per_fact": 51.09959194876931
+   }
+  ],
+  "final": {
+   "edits": 11000,
+   "update": 0.05,
+   "rephrase": 0.022,
+   "recent_batch_update": 0.08,
+   "loc": {
+    "unedited_subject": 0.0,
+    "same_subject_other_relation": 0.06,
+    "natural_text": 0.1
+   },
+   "loc_keep": 0.05333333333333334,
+   "ppl": 8061.29565773517,
+   "ppl_change_pct": 1275.318798089979,
+   "ms_per_fact": 51.09959194876931
+  },
+  "reedit_update": 0.056
+ },
+ "gate_ablation": {
+  "subject+key": {
+   "update": 1.0,
+   "rephrase": 0.104,
+   "loc": {
+    "unedited_subject": 1.0,
+    "same_subject_other_relation": 0.9233333333333333,
+    "natural_text": 1.0
+   },
+   "loc_keep": 0.9744444444444444
+  },
+  "key_only": {
+   "update": 1.0,
+   "rephrase": 0.050666666666666665,
+   "loc": {
+    "unedited_subject": 0.0,
+    "same_subject_other_relation": 0.5766666666666667,
+    "natural_text": 1.0
+   },
+   "loc_keep": 0.5255555555555556
+  },
+  "subject_only": {
+   "update": 1.0,
+   "rephrase": 0.814,
+   "loc": {
+    "unedited_subject": 1.0,
+    "same_subject_other_relation": 0.0,
+    "natural_text": 1.0
+   },
+   "loc_keep": 0.6666666666666666
+  }
+ }
+}

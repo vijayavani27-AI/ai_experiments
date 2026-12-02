@@ -41,68 +41,78 @@ ppl = J(f"{RES}/ppl.json")
 if ppl:
     bases = sorted([k for k in ppl if k.startswith("base_")], key=lambda k: ppl[k]["params"])
     fig, ax = plt.subplots(figsize=(5.5, 3.4))
-    N = np.array([ppl[k]["params"] for k in bases]); L = np.array([np.log(ppl[k]["word_ppl"]) for k in bases])
-    b, a = np.polyfit(np.log(N), np.log(L), 1)
-    xs = np.geomspace(N.min() / 1.3, N.max() * 2.5, 50)
-    ax.plot(xs, np.exp(np.exp(a) * xs ** b), color=C2, lw=1, ls="--", alpha=.8, label=f"baseline fit: loss ∝ N^{b:.3f}")
-    ax.plot(N, np.exp(L), "o", color=C2, ms=7, label="baselines (no tables)")
-    for k, mk, col in [("table_d128", "*", C1), ("table_d192", "*", C1), ("table_d128_D19M", "D", C3)]:
+    N = [ppl[k]["params"] for k in bases]; P = [ppl[k]["word_ppl"] for k in bases]
+    ax.plot(N, P, "o-", color=C2, ms=7, label="baselines, no tables (d = " + ", ".join(k.split("d")[-1] for k in bases) + ")")
+    for k, mk, col, lab in [("table_d128", "*", C1, "tables, d=128"), ("table_d192", "*", C1, "tables, d=192"),
+                            ("table_d128_D19M", "D", C3, "tables from 19M tokens, d=128")]:
         if k not in ppl: continue
-        n, p = ppl[k]["params"], ppl[k]["word_ppl"]
-        neq = np.exp((np.log(np.log(p)) - a) / b)
-        ax.plot(n, p, mk, color=col, ms=12 if mk == "*" else 7, label=f"{k} (≈{neq/n:.2f}x size-equivalent)")
-        ax.annotate("", xy=(neq, p), xytext=(n, p), arrowprops=dict(arrowstyle="->", color=col, lw=1))
+        ax.plot(ppl[k]["params"], ppl[k]["word_ppl"], mk, color=col, ms=13 if mk == "*" else 8, label=None)
+        ax.annotate(f"{lab}: {ppl[k]['word_ppl']:.0f}", (ppl[k]["params"], ppl[k]["word_ppl"]), textcoords="offset points",
+                    xytext=(9, -3), fontsize=8, color="#191919")
+    best = min(P)
+    ax.axhline(best, color=C2, lw=1, ls=":")
+    ax.text(N[0], best * 1.03, f"best baseline: {best:.0f}", fontsize=8, color=TXT2)
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel("trained parameters"); ax.set_ylabel("word-level perplexity")
-    ax.legend(fontsize=7.5)
+    ax.set_xlabel("trained parameters"); ax.set_ylabel("word-level perplexity (2,000 docs)")
+    ax.legend(fontsize=8, loc="upper right")
     save(fig, "fig2_scaling")
 
 # 3. table size scaling (no retraining) -------------------------------------------------------
 eb = J(f"{RES}/exp_b.json")
 if eb:
     fig, axs = plt.subplots(1, 2, figsize=(8.5, 3.3), sharey=True)
+    for ax in axs: ax.set_xscale("log", base=2)
     pr = sorted([(float(k.split("_")[1]), v["word_ppl"]) for k, v in eb.items() if k.startswith("prune_")]) + [(1.0, eb["full"]["word_ppl"])]
     axs[0].plot([x for x, _ in pr], [y for _, y in pr], "o-", color=C1, ms=6, label="table model, pruned tables")
     cs = {"D19M": 18.75, "D37M": 37.5, "D75M": 75, "D150M": 150, "D300M": 300, "D600M": 600}
     co = sorted([(cs[k.split("_")[1]], v["word_ppl"]) for k, v in eb.items() if k.startswith("corpus_")])
     axs[1].plot([x for x, _ in co], [y for _, y in co], "o-", color=C1, ms=6, label="table model, swapped tables")
+    axs[0].set_xticks([1/64, 1/32, 1/16, 1/8, 1/4, 1/2, 1]); axs[0].set_xticklabels(["1/64", "1/32", "1/16", "1/8", "1/4", "1/2", "1"])
+    axs[1].set_xticks([18.75, 37.5, 75, 150, 300, 600]); axs[1].set_xticklabels(["19M", "37.5M", "75M", "150M", "300M", "600M"])
     axs[1].axvline(150, color=TXT2, lw=1, ls=":"); axs[1].text(155, axs[1].get_ylim()[1] if False else max(y for _, y in co), " used in\n training", fontsize=8, color=TXT2, va="top")
     for ax in axs:
         if "base_d128" in eb:
             ax.axhline(eb["base_d128"]["word_ppl"], color=C2, lw=1.5, ls="--", label="baseline d=128 (no tables)")
-        ax.set_xscale("log", base=2); ax.legend(fontsize=8)
+        ax.legend(fontsize=8)
     axs[0].set_xlabel("fraction F of table entries kept (most frequent)"); axs[0].set_ylabel("word-level perplexity")
-    axs[1].set_xlabel("table corpus (millions of tokens)")
+    axs[1].set_xlabel("tokens the tables were compiled from")
     save(fig, "fig3_table_size")
 
     # 4. channel ablation
-    ab = [(k[7:], v["word_ppl"] - eb["full"]["word_ppl"]) for k, v in eb.items() if k.startswith("ablate_") and k != "ablate_all"]
+    full = eb["full"]["word_ppl"]
+    names = {"ngram": "n-gram (4)", "in_context": "in-context (2)", "skip": "skip-gram (3)", "synonym": "synonym (1)",
+             "concept": "concept (1)", "all": "all 11 channels"}
+    ab = [(names[k[7:]], 100 * (v["word_ppl"] / full - 1)) for k, v in eb.items() if k.startswith("ablate_")]
     ab.sort(key=lambda t: t[1])
-    fig, ax = plt.subplots(figsize=(5.5, 2.8))
+    fig, ax = plt.subplots(figsize=(5.5, 2.9))
     ax.barh([a for a, _ in ab], [d for _, d in ab], color=C1, height=0.6)
     for i, (_, d) in enumerate(ab):
-        ax.text(d, i, f" +{d:.2f}", va="center", fontsize=8, color="#191919")
-    ax.set_xlabel("perplexity increase when the channel group is switched off at test time")
+        ax.text(d * 1.08, i, f"+{d:,.0f}%", va="center", fontsize=8, color="#191919")
+    ax.set_xscale("log"); ax.set_xlim(1, max(d for _, d in ab) * 12)
+    ax.set_xlabel("perplexity increase (%) when a channel group is switched off at test time")
     ax.grid(axis="y", visible=False)
-    if "ablate_all" in eb:
-        ax.set_title(f"all channels off: +{eb['ablate_all']['word_ppl'] - eb['full']['word_ppl']:.1f} (model relies on tables)", fontsize=9, color=TXT2)
     save(fig, "fig4_channel_ablation")
 
 # 5. knowledge editing ------------------------------------------------------------------------
 ec = J(f"{RES}/exp_c.json")
+tu = J(f"{RES}/exp_c_tune.json") or {}
 if ec:
+    for k in ["finetune_tuned", "lora_tuned"]:
+        if k in tu: ec[k] = tu[k]
     fig, axs = plt.subplots(1, 4, figsize=(12, 3.0))
-    for meth, col, lab in [("edit_layer", C1, "edit layer (no training)"), ("finetune", C2, "fine-tuning"), ("lora", C3, "LoRA")]:
+    for meth, col, lab, ls in [("edit_layer", C1, "edit layer (no training)", "-"), ("finetune", C2, "fine-tuning", "-"),
+                               ("finetune_tuned", C2, "fine-tuning, tuned on dev", "--"), ("lora", C3, "LoRA", "-"),
+                               ("lora_tuned", C3, "LoRA, tuned on dev", "--")]:
         if meth not in ec: continue
         cv = ec[meth]["curve"]; x = [r["edits"] for r in cv]
         for ax, key in zip(axs, ["update", "rephrase", "loc_keep"]):
-            ax.plot(x, [100 * r[key] for r in cv], "o-", ms=4, color=col, label=lab)
-        axs[3].plot(x, [r["ppl"] for r in cv], "o-", ms=4, color=col, label=lab)
+            ax.plot(x, [100 * r[key] for r in cv], "o", ls=ls, ms=4, color=col, label=lab)
+        axs[3].plot(x, [r["ppl"] for r in cv], "o", ls=ls, ms=4, color=col, label=lab)
     for ax, t in zip(axs, ["edited facts recalled (%)", "paraphrases answered (%)", "unrelated answers unchanged (%)", "word-level perplexity"]):
         ax.set_title(t, fontsize=9); ax.set_xlabel("sequential edits")
     for ax in axs[:3]: ax.set_ylim(-3, 103)
     axs[3].set_yscale("log"); axs[3].axhline(ec["base"]["ppl"], color=TXT2, lw=1, ls=":")
-    axs[0].legend(fontsize=8)
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="lower center", ncol=5, fontsize=8, bbox_to_anchor=(0.5, -0.08))
     save(fig, "fig5_editing")
     sw = ec["tau_sweep"]
     fig, ax = plt.subplots(figsize=(5, 3))

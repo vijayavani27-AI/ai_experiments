@@ -1,0 +1,407 @@
+<meta charset="utf-8">
+<title>Weights as Code, Small</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column (~68ch) with figures allowed to run wider; a replication scorecard opens the page. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --ink: #161a20; --ink-2: #545c68; --ink-3: #8a929e;
+  --rule: #dde1e7; --grid: #e8ebef; --accent: #1b64be; --chip: #eef3fa;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #6a4ce2;
+  --good: #0f7b3a; --bad: #b4262a;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151a; --surface: #1a1e25; --ink: #e9ecf0; --ink-2: #a3abb6; --ink-3: #737b87;
+  --rule: #2c323b; --grid: #262b33; --accent: #6aabf1; --chip: #1e2733;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #9887ef; --good: #3fbf6f; --bad: #f0696b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151a; --surface: #1a1e25; --ink: #e9ecf0; --ink-2: #a3abb6; --ink-3: #737b87;
+  --rule: #2c323b; --grid: #262b33; --accent: #6aabf1; --chip: #1e2733;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #9887ef; --good: #3fbf6f; --bad: #f0696b; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px }
+main { max-width: 980px; margin: 0 auto }
+.prose { max-width: 68ch }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0 }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: -0.01em }
+h2 { font-size: 1.65rem; font-weight: 600; margin-top: 3.2rem }
+h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.8rem }
+p { margin: 0.8rem 0 }
+a { color: var(--accent) }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em }
+.eyebrow { font: 500 0.78rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2) }
+header { padding-block: 48px 8px; display: grid; gap: 14px }
+.lede { font-size: 1.15rem; color: var(--ink-2); max-width: 64ch; margin: 0 }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 400 0.82rem var(--f-mono); color: var(--ink-3) }
+/* scorecard */
+.score { margin-top: 28px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow-x: auto }
+.score table { width: 100%; border-collapse: collapse; min-width: 760px; table-layout: fixed }
+.score col.c1 { width: 25% } .score col.c2 { width: 21% } .score col.c4 { width: 132px }
+.score th, .score td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 0.92rem }
+.score tr:last-child td { border-bottom: 0 }
+.score th { font: 500 0.74rem var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); background: var(--chip) }
+.score td.num { font-family: var(--f-mono); font-size: 0.84rem; font-variant-numeric: tabular-nums }
+.verdict { display: inline-flex; align-items: baseline; gap: 6px; font: 500 0.76rem/1.3 var(--f-mono); padding: 3px 9px; border-radius: 12px; border: 1px solid currentColor }
+.v-yes { color: var(--good) } .v-part { color: var(--s2) } .v-no { color: var(--bad) }
+.v-yes::before { content: "●" } .v-part::before { content: "◐" } .v-no::before { content: "○" }
+/* figures */
+figure { margin: 22px 0 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 12px; min-width: 0 }
+figcaption { font-size: 0.86rem; color: var(--ink-2); margin-top: 8px; max-width: 80ch }
+.fig-title { font: 600 0.95rem var(--f-display); margin-bottom: 4px }
+.chart { position: relative; width: 100%; min-width: 0 }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible }
+.chart text { fill: var(--ink-2); font: 11px var(--f-mono) }
+.chart .axis line, .chart .axis path { stroke: var(--ink-3) }
+.chart .grid line { stroke: var(--grid) }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--ink-2); margin: 2px 0 8px }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend i { width: 18px; height: 0; border-top: 2px solid; display: inline-block }
+.legend i.dash { border-top-style: dashed } .legend i.dot { border-top-style: dotted }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 6px 9px; font: 12px/1.4 var(--f-mono); box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; z-index: 2 }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+.grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 16px }
+.panel-title { font: 500 0.8rem var(--f-body); color: var(--ink-2); margin-bottom: 2px }
+/* data tables */
+.tbl { overflow-x: auto; margin: 16px 0 }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 0.9rem }
+.tbl th, .tbl td { padding: 7px 12px; border-bottom: 1px solid var(--rule); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.tbl th:first-child, .tbl td:first-child { text-align: left }
+.tbl th { font: 500 0.74rem var(--f-mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.05em }
+.tbl td { font-family: var(--f-mono); font-size: 0.85rem }
+.tbl tr.hl td { font-weight: 500; color: var(--ink) }
+.swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; vertical-align: 0 }
+.callout { border-left: 3px solid var(--s2); padding: 4px 0 4px 14px; margin: 18px 0; color: var(--ink) }
+.diagram { overflow-x: auto }
+.diagram svg { min-width: 620px; width: 100%; height: auto }
+.diagram text { font: 12px var(--f-body); fill: var(--ink) }
+.diagram .sub { font: 10.5px var(--f-mono); fill: var(--ink-2) }
+.diagram .box { fill: var(--surface); stroke: var(--ink-3) }
+.diagram .frozen { fill: var(--chip); stroke: var(--s1) }
+.diagram .train { fill: var(--surface); stroke: var(--s2) }
+.diagram .arrow { stroke: var(--ink-2); fill: none; marker-end: url(#ah) }
+ul.tight { padding-left: 1.2rem; margin: 0.6rem 0 } ul.tight li { margin: 0.35rem 0 }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 0.85rem }
+@media (max-width: 520px) { body { font-size: 15px } h2 { margin-top: 2.4rem } figure { padding: 12px 10px 10px } }
+</style>
+
+<main>
+<header>
+  <div class="eyebrow">Replication study · CPU scale</div>
+  <h1>Weights as code, at one million parameters</h1>
+  <p class="lede">An LLM-written program compiles text into frozen lookup tables. A tiny Transformer learns to read them. I re-ran the three experiments of Kim (2026) at 1/76 the model size and 1/333 the training data, and added the controls the original page leaves out.</p>
+  <div class="meta"><span>FineWeb-Edu</span><span>1.35M-param backbone</span><span>30M training tokens</span><span>19M–600M-token tables</span><span>4 CPU cores, no GPU</span></div>
+</header>
+
+<div class="score" role="region" aria-label="Replication scorecard">
+<table>
+<colgroup><col class="c1"><col class="c2"><col><col class="c4"></colgroup>
+<thead><tr><th>Claim in the original</th><th>Original (103M, 10B tokens)</th><th>This replication (1.4M, 30M tokens)</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Tables lower perplexity at the same trained size</td><td class="num">46.4 vs 52.1 (−11%)</td><td class="num" id="sc-a">696 vs 1,949 (−64%)</td><td><span class="verdict v-yes">holds, larger</span></td></tr>
+<tr><td>Gain equals a ≈1.5× larger network</td><td class="num">1.5× (Kaplan exponent)</td><td class="num">6.8× by the same formula; no measured equivalent exists</td><td><span class="verdict v-part">holds, ill-posed</span></td></tr>
+<tr><td>More table entries keep helping</td><td class="num">every doubling helps</td><td class="num">every doubling helps, also 2× and 4× past training</td><td><span class="verdict v-yes">holds, extended</span></td></tr>
+<tr><td>Edit layer recalls edited facts, keeps the rest</td><td class="num">99.9% recall · 98.2% kept</td><td class="num" id="sc-c1"></td><td><span class="verdict v-yes">holds</span></td></tr>
+<tr><td>Edit layer answers paraphrases</td><td class="num">97.4%</td><td class="num" id="sc-c2"></td><td><span class="verdict v-no">fails at this scale</span></td></tr>
+<tr><td>Fine-tuning / LoRA fail at sequential editing</td><td class="num">≤36.3% recall, ppl &gt; 1,000</td><td class="num" id="sc-c3"></td><td><span class="verdict v-yes">holds</span></td></tr>
+</tbody></table>
+</div>
+
+<section class="prose">
+<h2>What was built</h2>
+<p>The compiler <code>P</code> is a 250-line Python program that I (Claude) wrote, so in this study too an LLM writes the bulk of the model's stored numbers as code. It reads the table corpus and emits eleven channels. Each answers the same question for every position: <em>which tokens might come next, and how strongly?</em></p>
+<ul class="tight">
+<li><b>n-gram</b> (4): continuations of the last 1–4 tokens, top-8 by count</li>
+<li><b>skip-gram</b> (3): continuations of earlier tokens with gaps</li>
+<li><b>synonym</b> (1): bigram continuations of the current token's distributional neighbours</li>
+<li><b>concept</b> (1): PPMI associates of the last 16 tokens</li>
+<li><b>in-context</b> (2): what followed earlier occurrences of the current token or bigram in this window</li>
+</ul>
+<p>Compiled from 150M tokens, the tables take 1.08&nbsp;GB, which is <b>99.5%</b> of the model's stored bytes (the original: 97%). Nothing in them is trained.</p>
+</section>
+
+<figure class="diagram" aria-label="Architecture diagram">
+<div class="fig-title">Where the tables enter the network</div>
+<svg viewBox="0 0 900 230" role="img" aria-label="Corpus D goes through program P into frozen tables T; a 4-layer Transformer reads T through an Engram block after layer 2 and through gated logit fusion; an edit layer sits on the output.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="fill: var(--ink-2)"/></marker></defs>
+<rect class="box" x="10" y="20" width="120" height="54" rx="6"/><text x="70" y="44" text-anchor="middle">Corpus D</text><text class="sub" x="70" y="62" text-anchor="middle">19M–600M tokens</text>
+<line class="arrow" x1="130" y1="47" x2="172" y2="47"/>
+<rect class="box" x="174" y="20" width="136" height="54" rx="6"/><text x="242" y="44" text-anchor="middle">Program P</text><text class="sub" x="242" y="62" text-anchor="middle">written by an LLM</text>
+<line class="arrow" x1="310" y1="47" x2="352" y2="47"/>
+<rect class="frozen" x="354" y="14" width="168" height="66" rx="6"/><text x="438" y="40" text-anchor="middle">Frozen tables T</text><text class="sub" x="438" y="58" text-anchor="middle">11 channels · 1.08 GB</text>
+<rect class="train" x="250" y="140" width="72" height="44" rx="6"/><text x="286" y="166" text-anchor="middle">L1–L2</text>
+<rect class="train" x="414" y="140" width="96" height="44" rx="6"/><text x="462" y="160" text-anchor="middle">Engram</text><text class="sub" x="462" y="175" text-anchor="middle">block</text>
+<rect class="train" x="560" y="140" width="72" height="44" rx="6"/><text x="596" y="166" text-anchor="middle">L3–L4</text>
+<rect class="train" x="676" y="140" width="96" height="44" rx="6"/><text x="724" y="160" text-anchor="middle">gated</text><text class="sub" x="724" y="175" text-anchor="middle">logit fusion</text>
+<rect class="box" x="808" y="140" width="84" height="44" rx="6" stroke-dasharray="4 3"/><text x="850" y="160" text-anchor="middle">edit</text><text class="sub" x="850" y="175" text-anchor="middle">layer</text>
+<text class="sub" x="150" y="166" text-anchor="middle">tokens</text><line class="arrow" x1="180" y1="162" x2="248" y2="162"/>
+<line class="arrow" x1="322" y1="162" x2="412" y2="162"/><line class="arrow" x1="510" y1="162" x2="558" y2="162"/>
+<line class="arrow" x1="632" y1="162" x2="674" y2="162"/><line class="arrow" x1="772" y1="162" x2="806" y2="162"/>
+<path class="arrow" d="M438,80 L438,104 L462,104 L462,138"/><path class="arrow" d="M480,80 L480,96 L724,96 L724,138"/>
+<rect x="250" y="206" width="12" height="9" rx="2" style="fill: var(--surface); stroke: var(--s2)"/><text class="sub" x="268" y="214">trained (1.39M params)</text>
+<rect x="430" y="206" width="12" height="9" rx="2" style="fill: var(--chip); stroke: var(--s1)"/><text class="sub" x="448" y="214">frozen, compiled</text>
+<rect x="580" y="206" width="12" height="9" rx="2" style="fill: var(--surface); stroke: var(--ink-3)" stroke-dasharray="3 2"/><text class="sub" x="598" y="214">added after training, no gradients</text>
+</svg>
+</figure>
+
+<section class="prose">
+<h2>A. Same network, much lower perplexity</h2>
+<p>Every network trains on the same 30M FineWeb-Edu tokens and is scored on the same 2,000 held-out documents. At the same d&nbsp;=&nbsp;128 backbone the tables cut word-level perplexity from 1,949 to 696, a 64% drop, for 2.8% more trainable parameters. The original reports 11% at 103M parameters. A smaller, data-starved network has more to gain from exact statistics it cannot store itself, and the gain shrinks as the backbone grows here too (−53% at d&nbsp;=&nbsp;192).</p>
+</section>
+<figure><div class="fig-title">Validation loss while training</div><div class="legend" id="lg-curves"></div><div class="chart" id="ch-curves"></div>
+<figcaption>The table model passes the baseline's final loss after 3.0M of its 30M tokens (≥10× fewer). The control with tables from only 19M tokens does so after 4.5M.</figcaption></figure>
+
+<section class="prose">
+<h3>No baseline size matches it</h3>
+<p>The original converts its gain to "a 1.5× larger network" through a published scaling exponent. I trained the baselines instead. At a 30M-token budget they stop improving past 2.6M parameters, and the 1.39M-parameter table model has half the perplexity of the best of them. The "equivalent size" is not defined here: parameters cannot buy what the tables provide.</p>
+</section>
+<figure><div class="fig-title">Word-level perplexity vs trained parameters</div><div class="legend" id="lg-scale"></div><div class="chart" id="ch-scale"></div>
+<div class="tbl" id="tb-ppl"></div></figure>
+
+<section class="prose">
+<h3>Mostly architecture, not extra data</h3>
+<p>The original compiles its tables from 3.2× more text than the network trains on, so its comparison is matched on parameters but not on data. The control here compiles tables from <b>19M tokens, fewer than the 30M</b> the network sees. It still cuts perplexity by 53%, about three quarters of the full gain in log terms. Storing statistics as exact, addressable memory is worth more than the extra text.</p>
+</section>
+
+<section class="prose">
+<h2>B. Table size keeps helping, without retraining</h2>
+<p>These numbers come from the trained d&nbsp;=&nbsp;128 table model on 600 validation documents, changing only the frozen tables. Pruning to the most frequent entries reproduces the original's curve: every doubling helps. Because <code>P</code> is a program, I could also re-run it on more text and swap the result in. Tables compiled from 300M and 600M tokens, more than any table the network saw while training, improve it further by 9% and 17%.</p>
+</section>
+<figure><div class="grid2">
+<div><div class="fig-title">Pruning: fraction of entries kept</div><div class="chart" id="ch-prune"></div></div>
+<div><div class="fig-title">Recompiling from more text</div><div class="chart" id="ch-corpus"></div></div></div>
+<div class="legend" id="lg-b"></div>
+<figcaption>Dashed line: the d = 128 baseline without tables on the same documents. Below 1/32 of the entries, the table model is worse than the baseline because it has learned to defer to its tables.</figcaption></figure>
+
+<figure><div class="fig-title">Switching off one channel group at test time</div><div class="chart" id="ch-ablate"></div>
+<figcaption>Perplexity increase, log scale. The n-gram channels carry most of the value; in-context matching comes second. The association channels (synonym, concept) help only a little at this scale.</figcaption></figure>
+
+<section class="prose">
+<h3>Where the tables help</h3>
+<p>Per-token loss on 400 held-out documents. The gain is about 0.6 nats per token for every target frequency band except the most frequent fifth, where the backbone already does well. It is twice as large where the 4-gram context is in the table (0.83 vs 0.42 nats), and flat across positions in the window.</p>
+</section>
+<figure><div class="grid2"><div><div class="fig-title">Loss reduction by target-token frequency</div><div class="chart" id="ch-freq"></div></div>
+<div><div class="fig-title">Loss reduction by context type</div><div class="chart" id="ch-ctx"></div></div></div></figure>
+
+<section class="prose">
+<h2>C. Knowledge editing: recall and locality hold, paraphrase does not</h2>
+<p>The facts are synthetic (made-up people, eight relations), so the model cannot know them in advance. The stream holds 11,000 sequential edits: 10,000 new facts plus 1,000 overwrites of earlier ones. Each subject gets <b>two</b> edited relations, so the edit layer must tell relations apart using its hidden-state key, not just subjects. The threshold τ = 0.97 was chosen on separate dev facts.</p>
+</section>
+<figure><div class="legend" id="lg-edit"></div><div class="grid4" id="ch-edit"></div>
+<div class="tbl" id="tb-edit"></div>
+<figcaption>Recall and paraphrase use exact match of greedy decoding. "Unrelated kept" averages three probes: unedited subjects, edited subjects asked about a different relation, and natural FineWeb text. Weight-editing baselines were tuned on dev facts (grid over learning rate, steps and replay of pretraining text). Tuned runs cover the first 3,000 edits because of the CPU budget.</figcaption></figure>
+
+<section class="prose">
+<div class="callout"><b>Why paraphrases fail.</b> The edit layer decides "is this the same question?" by cosine similarity of hidden states. A probe on dev facts shows that no layer or pooling of this 1.4M-parameter model separates a paraphrase of the edited relation from a different relation about the same subject: the AUC is about 0.52, chance level. Raising τ trades paraphrase recall for locality along a straight line. The edit layer is only as good as the network's representations, and the tables do not supply those.</div>
+</section>
+<figure><div class="grid2">
+<div><div class="fig-title">Threshold τ on dev facts</div><div class="legend" id="lg-tau"></div><div class="chart" id="ch-tau"></div></div>
+<div><div class="fig-title">Does key quality grow with the backbone?</div><div class="chart" id="ch-key"></div><div class="panel-title" id="key-note"></div></div></div>
+<figcaption>Left: τ sweep on 600 dev edits. Right: AUC for telling a paraphrase of the edited relation from a different relation about the same subject, best key per model. 0.5 is chance.</figcaption></figure>
+
+<section class="prose">
+<h3>Both gates are needed</h3>
+<p>With all 11,000 edits applied: the subject gate alone answers 81% of paraphrases but rewrites every other question about an edited subject. The key gate alone fires on any prompt with the right shape, whatever its subject.</p>
+</section>
+<div class="tbl" id="tb-gate"></div>
+
+<section class="prose">
+<h2>What this does and does not show</h2>
+<ul class="tight">
+<li>The direction of every perplexity claim replicates, and the table-swap result goes further than the original: a trained model improves when its tables are recompiled from more text.</li>
+<li>The size of the gain depends strongly on scale. At 1.4M parameters and 30M tokens it is about 6× the original's in relative terms, and it shrinks from d = 128 to d = 192. The 1.5× figure should not be read as a constant.</li>
+<li>Recall, locality and cost of the edit layer replicate. Its paraphrase generalisation does not at this scale, because it rests on representation quality the tables do not provide.</li>
+<li>Limits: one seed per configuration, one shard of FineWeb-Edu, a 4,096-token vocabulary, no rule channels, synthetic rather than WikiBigEdit facts, and no downstream zero-shot tasks (models this small score at chance). The 0% perplexity change of the edit layer is structural: the made-up subjects never occur in validation text.</li>
+</ul>
+</section>
+
+<footer>
+Code, the paper draft and every result file are in <code>wsp_tables/</code> and <code>paper/</code> on branch <code>claude/serene-goldberg-o54zho</code> of <code>vijayavani27-ai/ai_experiments</code>.
+Original work: Youngseong Kim (2026), <a href="https://weights-as-code.pages.dev/">A Language Model Architecture Whose Initial Weights an LLM Can Write as Code</a>.
+</footer>
+</main>
+
+<script>
+const D = /*__DATA__*/null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d = 0) => v.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+function scale(dom, rng, log) {
+  const [a, b] = log ? dom.map(Math.log10) : dom;
+  const f = v => rng[0] + ((log ? Math.log10(v) : v) - a) / (b - a) * (rng[1] - rng[0]);
+  f.dom = dom; f.log = log; return f;
+}
+function ticks(dom, log, n = 5) {
+  if (log) {
+    const out = []; const lo = Math.floor(Math.log10(dom[0])), hi = Math.ceil(Math.log10(dom[1]));
+    for (let e = lo; e <= hi; e++) for (const m of (hi - lo <= 1 ? [1, 2, 3, 5] : hi - lo <= 2 ? [1, 2, 5] : [1])) { const v = m * 10 ** e; if (v >= dom[0] * 0.999 && v <= dom[1] * 1.001) out.push(v); }
+    return out;
+  }
+  const step0 = (dom[1] - dom[0]) / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const out = []; for (let v = Math.ceil(dom[0] / step) * step; v <= dom[1] + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+const short = v => v >= 1e6 ? fmt(v / 1e6, v % 1e6 ? 1 : 0) + "M" : v >= 1e3 ? fmt(v / 1e3, v % 1e3 ? 1 : 0) + "k" : (v < 1 && v > 0 ? (v >= 0.1 ? fmt(v, 1) : String(+v.toPrecision(2))) : fmt(v, v % 1 ? 1 : 0));
+
+/* Line / point chart. series: {name, color, dash, points: [[x,y,label?]], marker, line} */
+function lineChart(id, series, o) {
+  const host = document.getElementById(id); if (!host) return;
+  const W = Math.max(260, host.clientWidth || o.w || 640), H = Math.round(Math.min(o.h || 300, Math.max(200, W * 0.72))), m = { t: 12, r: Math.min(o.r || 18, W * 0.3), b: 40, l: o.l || 56 };
+  const xs = series.flatMap(s => s.points.map(p => p[0])), ys = series.flatMap(s => s.points.map(p => p[1])).concat(o.yExtra || []);
+  const xd = o.xd || [Math.min(...xs), Math.max(...xs)], yd = o.yd || (o.ylog ? [Math.min(...ys) * 0.9, Math.max(...ys) * 1.1] : [Math.min(...ys), Math.max(...ys)]);
+  const x = scale(xd, [m.l, W - m.r], o.xlog), y = scale(yd, [H - m.b, m.t], o.ylog);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria || "" }, host);
+  const cid = "clip-" + id; const cp = el("clipPath", { id: cid }, el("defs", {}, svg));
+  el("rect", { x: m.l - 10, y: m.t - 10, width: W - m.l - m.r + 20, height: H - m.t - m.b + 10 }, cp);
+  const g = el("g", { class: "grid" }, svg);
+  const yt = o.yticks || ticks(yd, o.ylog), xt = o.xticks || ticks(xd, o.xlog);
+  yt.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, g); const t = el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg); t.textContent = (o.yfmt || short)(v); });
+  xt.forEach(v => { const t = el("text", { x: x(v), y: H - m.b + 18, "text-anchor": "middle" }, svg); t.textContent = (o.xfmt || short)(v); });
+  el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--ink-3") }, svg);
+  if (o.xlabel) { const t = el("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, svg); t.textContent = o.xlabel; }
+  if (o.ylabel) { const t = el("text", { x: -(m.t + H - m.b) / 2, y: 13, transform: "rotate(-90)", "text-anchor": "middle" }, svg); t.textContent = o.ylabel; }
+  (o.hlines || []).forEach(h => { el("line", { x1: m.l, x2: W - m.r, y1: y(h.y), y2: y(h.y), stroke: h.color, "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg); });
+  (o.vlines || []).forEach(v => { el("line", { x1: x(v.x), x2: x(v.x), y1: m.t, y2: H - m.b, stroke: css("--ink-3"), "stroke-dasharray": "2 3" }, svg); const t = el("text", { x: x(v.x) + 5, y: m.t + 10 }, svg); t.textContent = v.label; });
+  const pts = [];
+  series.forEach(s => {
+    if (s.line !== false && s.points.length > 1) el("path", { "clip-path": `url(#${cid})`, d: s.points.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join(""), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-dasharray": s.dash === "dash" ? "6 4" : s.dash === "dot" ? "2 3" : "", "stroke-linejoin": "round" }, svg);
+    s.points.forEach(p => {
+      if (s.marker !== false) {
+        if (s.marker === "star") el("path", { d: star(x(p[0]), y(p[1]), 9), fill: s.color, stroke: css("--surface"), "stroke-width": 1.5 }, svg);
+        else el("circle", { cx: x(p[0]), cy: y(p[1]), r: s.r || 4, fill: s.color, stroke: css("--surface"), "stroke-width": 2 }, svg);
+      }
+      if (p[2] && s.labels && (W >= 560 || s.labels === "always")) { const t = el("text", { x: x(p[0]) + 10, y: y(p[1]) - 8 }, svg); t.textContent = p[2]; t.style.fill = css("--ink"); }
+      pts.push({ px: x(p[0]), py: y(p[1]), s, p });
+    });
+  });
+  hover(host, svg, pts, W, o);
+}
+function star(cx, cy, r) { let d = ""; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1); } return d + "Z"; }
+function hover(host, svg, pts, W, o) {
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; host.appendChild(tip);
+  const ring = el("circle", { r: 7, fill: "none", stroke: css("--ink"), "stroke-width": 1.5, visibility: "hidden" }, svg);
+  function move(ev) {
+    const r = svg.getBoundingClientRect(), k = W / r.width, mx = (ev.clientX - r.left) * k, my = (ev.clientY - r.top) * k;
+    let best = null, bd = 1e9; pts.forEach(q => { const d = Math.hypot(q.px - mx, q.py - my); if (d < bd) { bd = d; best = q; } });
+    if (!best || bd > 40) { tip.hidden = true; ring.setAttribute("visibility", "hidden"); return; }
+    ring.setAttribute("cx", best.px); ring.setAttribute("cy", best.py); ring.setAttribute("visibility", "visible");
+    tip.innerHTML = `<span class="swatch" style="background:${best.s.color}"></span>${best.s.name}<br>${(o.tipfmt || ((p) => `${short(p[0])} → ${fmt(p[1], 2)}`))(best.p)}`;
+    tip.hidden = false;
+    const left = best.px / k, top = best.py / k;
+    tip.style.left = Math.min(Math.max(0, left + 12), r.width - tip.offsetWidth) + "px"; tip.style.top = Math.max(0, top - tip.offsetHeight - 10) + "px";
+  }
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerleave", () => { tip.hidden = true; ring.setAttribute("visibility", "hidden"); });
+}
+function barChart(id, rows, o) {
+  const host = document.getElementById(id); if (!host) return;
+  const W = Math.max(260, host.clientWidth || o.w || 640), rowH = o.rowH || 30, m = { t: 6, r: W < 500 ? 70 : 110, b: 34, l: Math.min(o.l || 130, W * 0.36) }, H = m.t + m.b + rows.length * rowH;
+  const vals = rows.map(r => r.v); const xd = o.xd || [o.xlog ? 1 : 0, Math.max(...vals) * (o.xlog ? 1.5 : 1.08)];
+  const x = scale(xd, [m.l, W - m.r], o.xlog);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria || "" }, host);
+  const g = el("g", { class: "grid" }, svg);
+  (o.xticks || ticks(xd, o.xlog)).forEach(v => { el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, g); const t = el("text", { x: x(v), y: H - m.b + 16, "text-anchor": "middle" }, svg); t.textContent = (o.xfmt || short)(v); });
+  if (o.xlabel) { const t = el("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle" }, svg); t.textContent = o.xlabel; }
+  const pts = [];
+  rows.forEach((r, i) => {
+    const yy = m.t + i * rowH + 5, h = rowH - 10, x0 = x(xd[0]), x1 = x(Math.max(r.v, xd[0]));
+    el("rect", { x: x0, y: yy, width: Math.max(1, x1 - x0), height: h, rx: 3, fill: r.color || css("--s1") }, svg);
+    const lab = el("text", { x: m.l - 8, y: yy + h / 2 + 4, "text-anchor": "end" }, svg); lab.textContent = r.label; lab.style.fill = css("--ink");
+    const val = el("text", { x: x1 + 6, y: yy + h / 2 + 4 }, svg); val.textContent = r.text; val.style.fill = css("--ink");
+    pts.push({ px: x1, py: yy + h / 2, s: { name: r.label, color: r.color || css("--s1") }, p: [r.v, r.v, r.tip || r.text] });
+  });
+  hover(host, svg, pts, W, { tipfmt: p => p[2] });
+}
+function legend(id, items) { const h = document.getElementById(id); if (!h) return; h.innerHTML = items.map(i => `<span><i class="${i.dash || ""}" style="border-color:${i.color}"></i>${i.name}</span>`).join(""); }
+function table(id, head, rows, hl = []) {
+  const h = document.getElementById(id); if (!h) return;
+  h.innerHTML = `<table><thead><tr>${head.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${hl.includes(i) ? "hl" : ""}">${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+function render() {
+  document.querySelectorAll(".chart, #ch-edit").forEach(e => e.innerHTML = "");
+  const S1 = css("--s1"), S2 = css("--s2"), S3 = css("--s3"), S4 = css("--s4"), INK3 = css("--ink-3");
+  const P = D.ppl, pct = v => fmt(100 * v, 1) + "%";
+  // A1 curves
+  const cv = [["base_d128", "baseline d=128", S2, ""], ["base_d256", "baseline d=256 (3.2× params)", S4, "dot"], ["table_d128_D19M", "tables from 19M tokens, d=128", S3, "dash"], ["table_d128", "tables from 150M tokens, d=128", S1, ""]];
+  legend("lg-curves", cv.filter(c => D.curves[c[0]]).map(c => ({ name: c[1], color: c[2], dash: c[3] })));
+  lineChart("ch-curves", cv.filter(c => D.curves[c[0]]).map(c => ({ name: c[1], color: c[2], dash: c[3], marker: false, points: D.curves[c[0]] })),
+    { w: 900, h: 330, xd: [0, 30e6], yd: [3.5, 5.6], xlabel: "training tokens", ylabel: "validation loss (nats/token)", aria: "Validation loss versus training tokens", tipfmt: p => `${short(p[0])} tokens → ${fmt(p[1], 3)} nats` });
+  // A2 scale
+  const bases = Object.keys(P).filter(k => k.startsWith("base_")).sort((a, b) => P[a].params - P[b].params);
+  const tabs = [["table_d128", "tables, d=128", S1, "star"], ["table_d192", "tables, d=192", S1, "star"], ["table_d128_D19M", "tables from 19M tokens", S3, "dot"]].filter(t => P[t[0]]);
+  legend("lg-scale", [{ name: "baselines without tables", color: S2 }, { name: "table models (150M-token tables)", color: S1 }, { name: "table model, 19M-token tables", color: S3 }]);
+  lineChart("ch-scale", [{ name: "baselines", color: S2, points: bases.map(b => [P[b].params, P[b].word_ppl, "d=" + b.split("d")[1]]), labels: "always" }]
+    .concat(tabs.map(t => ({ name: t[1], color: t[2], marker: t[3] === "star" ? "star" : undefined, r: 6, line: false, points: [[P[t[0]].params, P[t[0]].word_ppl, t[1]]], labels: true }))),
+    { w: 900, h: 340, xlog: true, ylog: true, yd: [500, 3200], xd: [7e5, Math.max(...bases.map(b => P[b].params)) * 1.6], yticks: [500, 700, 1000, 1500, 2000, 3000], xticks: [1e6, 2e6, 5e6, 1e7].filter(v => v < Math.max(...bases.map(b => P[b].params)) * 1.6), xlabel: "trained parameters (log)", ylabel: "word-level perplexity (log)", r: 150, aria: "Perplexity versus parameters", tipfmt: p => `${short(p[0])} params → ppl ${fmt(p[1], 0)}` });
+  const rowsP = bases.map(b => ["baseline d=" + b.split("d")[1], short(P[b].params), fmt(P[b].word_ppl, 0), fmt(P[b].token_ppl, 1), "–"])
+    .concat([["tables d=128", "table_d128", "base_d128"], ["tables d=128, 19M-token tables", "table_d128_D19M", "base_d128"], ["tables d=192", "table_d192", "base_d192"]].filter(t => P[t[1]]).map(t => [t[0], short(P[t[1]].params), fmt(P[t[1]].word_ppl, 0), fmt(P[t[1]].token_ppl, 1), "−" + fmt(100 * (1 - P[t[1]].word_ppl / P[t[2]].word_ppl), 1) + "%"]));
+  table("tb-ppl", ["model", "trained params", "word ppl", "token ppl", "vs same-width baseline"], rowsP, [bases.length, bases.length + 2]);
+  // B
+  const B = D.exp_b, full = B.full.word_ppl;
+  const prune = Object.keys(B).filter(k => k.startsWith("prune_")).map(k => [+k.split("_")[1], B[k].word_ppl]).concat([[1, full]]).sort((a, b) => a[0] - b[0]);
+  const csz = { D19M: 18.75e6, D37M: 37.5e6, D75M: 75e6, D150M: 150e6, D300M: 300e6, D600M: 600e6 };
+  const corp = Object.keys(B).filter(k => k.startsWith("corpus_")).map(k => [csz[k.split("_")[1]], B[k].word_ppl]).sort((a, b) => a[0] - b[0]);
+  const hb = [{ y: B.base_d128.word_ppl, color: S2 }];
+  legend("lg-b", [{ name: "table model, tables changed after training", color: S1 }, { name: "baseline d=128, no tables", color: S2, dash: "dash" }]);
+  const fracs = ["1/64", "1/32", "1/16", "1/8", "1/4", "1/2", "1"];
+  lineChart("ch-prune", [{ name: "pruned tables", color: S1, points: prune }], { xlog: true, ylog: true, yd: [500, 3600], yticks: [500, 700, 1000, 1500, 2000, 3000], xticks: prune.map(p => p[0]), xfmt: v => fracs[Math.round(Math.log2(v)) + 6], hlines: hb, xlabel: "fraction F of entries kept", ylabel: "word-level perplexity", w: 460, h: 280, aria: "Perplexity versus fraction of table entries kept", tipfmt: p => `F = ${fracs[Math.round(Math.log2(p[0])) + 6]} → ppl ${fmt(p[1], 0)}` });
+  lineChart("ch-corpus", [{ name: "swapped tables", color: S1, points: corp }], { xlog: true, ylog: true, yd: [500, 3600], yticks: [500, 700, 1000, 1500, 2000, 3000], xticks: corp.map(p => p[0]), hlines: hb, vlines: [{ x: 150e6, label: "used in training" }], xlabel: "tokens the tables were compiled from", ylabel: "word-level perplexity", w: 460, h: 280, aria: "Perplexity versus table corpus size", tipfmt: p => `${short(p[0])} tokens → ppl ${fmt(p[1], 0)}` });
+  const names = { ngram: "n-gram (4)", in_context: "in-context (2)", skip: "skip-gram (3)", synonym: "synonym (1)", concept: "concept (1)", all: "all 11 channels" };
+  const ab = Object.keys(B).filter(k => k.startsWith("ablate_")).map(k => ({ label: names[k.slice(7)], v: 100 * (B[k].word_ppl / full - 1), ppl: B[k].word_ppl })).sort((a, b) => b.v - a.v)
+    .map(r => ({ ...r, text: "+" + fmt(r.v, 0) + "%", tip: `ppl ${fmt(full, 0)} → ${fmt(r.ppl, 0)}` }));
+  barChart("ch-ablate", ab, { w: 900, xlog: true, xd: [1, 2e5], xticks: [1, 10, 100, 1000, 10000, 100000], xfmt: v => short(v) + "%", xlabel: "perplexity increase (log scale)", aria: "Channel ablation" });
+  // where tables help
+  const A = D.analysis;
+  if (A) {
+    barChart("ch-freq", A.target_frequency.map(r => ({ label: r.bucket, v: -r.delta, text: fmt(-r.delta, 2), tip: `${fmt(r.base_nll, 2)} → ${fmt(r.table_nll, 2)} nats` })), { w: 460, l: 130, xd: [0, 0.8], xticks: [0, 0.2, 0.4, 0.6, 0.8], xlabel: "nats per token saved", aria: "Loss reduction by token frequency" });
+    const ctx = [...A.ng4_hit, ...A.repeat].map(r => ({ label: { "4-gram context in table": "4-gram in table", "4-gram context unseen": "4-gram unseen", "target seen earlier in window": "repeated token", "new token": "new token" }[r.bucket], v: -r.delta, text: fmt(-r.delta, 2) + ` (${fmt(100 * r.share, 0)}% of tokens)`, tip: `${fmt(r.base_nll, 2)} → ${fmt(r.table_nll, 2)} nats` }));
+    barChart("ch-ctx", ctx, { w: 460, l: 120, xd: [0, 0.9], xticks: [0, 0.3, 0.6, 0.9], xlabel: "nats per token saved", aria: "Loss reduction by context type" });
+  }
+  // C
+  const C = D.exp_c;
+  const meth = [["edit_layer", "edit layer (no training)", S1, ""], ["finetune", "fine-tuning", S2, ""], ["finetune_tuned", "fine-tuning, tuned", S2, "dash"], ["lora", "LoRA", S3, ""], ["lora_tuned", "LoRA, tuned", S3, "dash"]].filter(m => C[m[0]]);
+  legend("lg-edit", meth.map(m => ({ name: m[1], color: m[2], dash: m[3] })));
+  const host = document.getElementById("ch-edit");
+  [["update", "edited facts recalled (%)"], ["rephrase", "paraphrases answered (%)"], ["loc_keep", "unrelated answers kept (%)"], ["ppl", "word-level perplexity"]].forEach(([k, t], i) => {
+    const d = document.createElement("div"); d.innerHTML = `<div class="panel-title">${t}</div><div class="chart" id="ch-edit-${i}"></div>`; host.appendChild(d);
+    lineChart(`ch-edit-${i}`, meth.map(m => ({ name: m[1], color: m[2], dash: m[3], r: 3, points: C[m[0]].curve.map(r => [r.edits, k === "ppl" ? r.ppl : 100 * r[k]]) })),
+      { w: 300, h: 210, l: 46, r: 10, xd: [0, 11000], xticks: [0, 5000, 10000], ylog: k === "ppl", yd: k === "ppl" ? [300, 2e5] : [0, 100], yticks: k === "ppl" ? [1e3, 1e4, 1e5] : [0, 25, 50, 75, 100], hlines: k === "ppl" ? [{ y: C.base.ppl, color: INK3 }] : [], xlabel: "edits", tipfmt: p => `${fmt(p[0])} edits → ${k === "ppl" ? fmt(p[1], 0) : fmt(p[1], 1) + "%"}` });
+  });
+  const fr = m => C[m].final;
+  const rowsE = meth.map(m => { const f = fr(m[0]); return [`<span class="swatch" style="background:${m[2]}"></span>${m[1]}`, fmt(f.edits), pct(f.update), pct(f.rephrase), pct(f.loc_keep), (f.ppl_change_pct >= 0 ? "+" : "") + fmt(f.ppl_change_pct, f.ppl_change_pct === 0 ? 0 : 0) + "%", fmt(f.ms_per_fact, 2) + " ms", C[m[0]].config ? `lr ${C[m[0]].config.lr}, ${C[m[0]].config.steps} steps${C[m[0]].config.replay ? ", replay" : ""}` : (m[0] === "edit_layer" ? `τ = ${C.tau}` : "untuned, 10 steps") ]; });
+  table("tb-edit", ["method", "edits", "recalled", "paraphrase", "unrelated kept", "ppl change", "cost / fact", "setting"], rowsE, [0]);
+  const el_ = fr("edit_layer");
+  document.getElementById("sc-c1").textContent = `${pct(el_.update)} recall · ${pct(el_.loc_keep)} kept · ${fmt(el_.ms_per_fact, 2)} ms/fact`;
+  document.getElementById("sc-c2").textContent = `${pct(el_.rephrase)} (τ = ${C.tau})`;
+  const wb = ["finetune", "lora", "finetune_tuned", "lora_tuned"].filter(m => C[m]);
+  const bestRecall = Math.max(...wb.map(m => fr(m).update)), minPpl = Math.min(...wb.map(m => fr(m).ppl));
+  document.getElementById("sc-c3").textContent = `≤${pct(bestRecall)} recall, ppl ≥ ${fmt(minPpl, 0)}`;
+  // tau sweep
+  const sw = C.tau_sweep;
+  legend("lg-tau", [{ name: "paraphrase answered", color: S1 }, { name: "other relation unchanged", color: S2 }, { name: "edited prompt answered", color: S3 }]);
+  lineChart("ch-tau", [{ name: "paraphrase answered", color: S1, points: sw.map(s => [s.tau, 100 * s.rephrase]) }, { name: "other relation unchanged", color: S2, points: sw.map(s => [s.tau, 100 * s.same_subject_keep]) }, { name: "edited prompt answered", color: S3, points: sw.map(s => [s.tau, 100 * s.update]) }],
+    { w: 460, h: 260, xd: [0.5, 0.97], yd: [0, 100], xticks: [0.5, 0.6, 0.7, 0.8, 0.9], xfmt: v => fmt(v, 1), yfmt: v => v + "%", vlines: [{ x: C.tau, label: "τ" }], xlabel: "cosine threshold τ", aria: "Tau sweep", tipfmt: p => `τ = ${p[0]} → ${fmt(p[1], 1)}%` });
+  const K = D.key_probe;
+  if (K) {
+    const order = ["base_d96", "base_d128", "base_d192", "base_d256", "base_d384", "table_d128_D19M", "table_d128", "table_d192"].filter(k => K[k]);
+    const rows = order.map(k => { const best = Object.entries(K[k]).sort((a, b) => b[1].auc_para_vs_other - a[1].auc_para_vs_other)[0]; const params = P[k] ? P[k].params : 0;
+      return { label: k.replace("base_", "baseline ").replace("table_", "tables ").replace("_D19M", " (19M)"), v: best[1].auc_para_vs_other, text: fmt(best[1].auc_para_vs_other, 2), tip: `best key ${best[0]}; paper key ${fmt(K[k].final_w1.auc_para_vs_other, 2)}`, color: k.startsWith("table") ? S1 : S2 }; });
+    barChart("ch-key", rows, { w: 460, l: 140, rowH: 26, xd: [0, 1], xticks: [0, 0.25, 0.5, 0.75, 1], xfmt: v => fmt(v, 2), xlabel: "AUC (0.5 = chance)", aria: "Key quality by model" });
+  } else document.getElementById("key-note").textContent = "Probe results pending.";
+  // gate ablation
+  const G = C.gate_ablation;
+  table("tb-gate", ["gates", "recalled", "paraphrase", "unedited subject kept", "other relation kept", "natural text kept"],
+    [["subject + key", "subject+key"], ["subject only", "subject_only"], ["key only", "key_only"]].map(([n, k]) => [n, pct(G[k].update), pct(G[k].rephrase), pct(G[k].loc.unedited_subject), pct(G[k].loc.same_subject_other_relation), pct(G[k].loc.natural_text)]), [0]);
+}
+render();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

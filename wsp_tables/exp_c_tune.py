@@ -10,6 +10,7 @@ from exp_c import (build_facts, prompts, enc, Runner, Bench, latest, add_lora, l
 
 torch.set_num_threads(int(os.environ.get("THREADS", 4)))
 OUT = "/home/user/data/results/exp_c_tune.json"
+N_FULL = 3000   # compute budget: tuned baselines are rerun on the first 3,000 test edits
 res = json.load(open(OUT)) if os.path.exists(OUT) else {}
 save = lambda: json.dump(res, open(OUT, "w"), indent=1)
 train_tok = np.memmap("/home/user/data/tok/train.bin", dtype=np.uint16, mode="r")
@@ -67,9 +68,9 @@ def main():
     dev_bench = Bench(runner, dev_stream, unedited, np.random.default_rng(7), n_loc=150, n_text=150)
     base_ppl = dev_bench.ppl(runner)
     grid = res.setdefault("grid", {})
-    for method, lrs in [("finetune", [1e-4, 3e-4, 1e-3]), ("lora", [3e-4, 1e-3, 3e-3])]:
+    for method, lrs in [("finetune", [3e-4, 1e-3]), ("lora", [1e-3, 3e-3])]:
         for lr in lrs:
-            for steps in [10, 40]:
+            for steps in [10, 30]:
                 for replay in [0, 1]:
                     key = f"{method}|{lr}|{steps}|{replay}"
                     if key in grid: continue
@@ -84,7 +85,7 @@ def main():
         if k in res: continue
         best = max([g for g in grid if g.startswith(method)], key=lambda g: grid[g]["score"])
         _, lr, steps, replay = best.split("|")
-        curve = run(model, bank, stream, test_bench, method, float(lr), int(steps), int(replay), 1000, 500, base_ppl, rng)
+        curve = run(model, bank, stream[:N_FULL], test_bench, method, float(lr), int(steps), int(replay), 500, 500, base_ppl, rng)
         res[k] = {"config": {"lr": float(lr), "steps": int(steps), "replay": int(replay)}, "curve": curve, "final": curve[-1]}
         save()
 

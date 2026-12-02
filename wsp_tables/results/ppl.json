@@ -1,0 +1,72 @@
+{
+ "base_d96": {
+  "word_ppl": 2856.361641175327,
+  "token_ppl": 81.77541977409673,
+  "nll_per_token": 4.403976706692798,
+  "tokens": 2914013,
+  "words": 1612763,
+  "params": 865344,
+  "backbone_params": 865344,
+  "non_embedding_params": 447552
+ },
+ "base_d128": {
+  "word_ppl": 1948.9198805781887,
+  "token_ppl": 66.1819119752543,
+  "nll_per_token": 4.192407192605824,
+  "tokens": 2914013,
+  "words": 1612763,
+  "params": 1350400,
+  "backbone_params": 1350400,
+  "non_embedding_params": 793344
+ },
+ "base_d192": {
+  "word_ppl": 1407.7462335726113,
+  "token_ppl": 55.27815274327572,
+  "nll_per_token": 4.012377762534862,
+  "tokens": 2914013,
+  "words": 1612763,
+  "params": 2615424,
+  "backbone_params": 2615424,
+  "non_embedding_params": 1779840
+ },
+ "base_d256": {
+  "word_ppl": 1441.1396789308194,
+  "token_ppl": 56.000073001581725,
+  "nll_per_token": 4.025352994333973,
+  "tokens": 2914013,
+  "words": 1612763,
+  "params": 4273664,
+  "backbone_params": 4273664,
+  "non_embedding_params": 3159552
+ },
+ "table_d128": {
+  "word_ppl": 696.4252281833895,
+  "token_ppl": 37.44478431334918,
+  "nll_per_token": 3.622867429592584,
+  "tokens": 2914013,
+  "words": 1612763,
+  "params": 1388296,
+  "backbone_params": 1350400,
+  "non_embedding_params": 831240
+ },
+ "table_d128_D19M": {
+  "word_ppl": 909.6368585790171,
+  "token_ppl": 43.409828074916106,
+  "nll_per_token": 3.770685868808753,
+  "tokens": 2914013,
+  "words": 1612763,
+  "params": 1388296,
+  "backbone_params": 1350400,
+  "non_embedding_params": 831240
+ },
+ "table_d192": {
+  "word_ppl": 662.9290968977849,
+  "token_ppl": 36.43706452542335,
+  "nll_per_token": 3.5955865127644633,
+  "tokens": 2914013,
+  "words": 1612763,
+  "params": 2696712,
+  "backbone_params": 2615424,
+  "non_embedding_params": 1861128
+ }
+}
