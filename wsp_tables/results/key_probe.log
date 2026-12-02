@@ -1,0 +1,127 @@
+/home/user/ai_experiments/wsp_tables/key_probe.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  correct += int(cands[int(sims.argmax())] == t); pos.append(float(sims.max()))
+L1_w1        pick 0.809  auc 0.513  balanced 0.585
+L2_w1        pick 0.789  auc 0.498  balanced 0.586
+final_w1     pick 0.835  auc 0.471  balanced 0.613
+L4_w1        pick 0.835  auc 0.471  balanced 0.613
+concat_w1    pick 0.827  auc 0.469  balanced 0.589
+final_lnf    pick 0.840  auc 0.467  balanced 0.614
+L3_w1        pick 0.786  auc 0.448  balanced 0.576
+L2_w4        pick 0.553  auc 0.392  balanced 0.500
+L1_w4        pick 0.545  auc 0.390  balanced 0.500
+concat_w4    pick 0.536  auc 0.347  balanced 0.500
+L3_w4        pick 0.485  auc 0.337  balanced 0.500
+L1_w8        pick 0.552  auc 0.323  balanced 0.500
+paper key (final_w1): {'pick_correct_relation': 0.835, 'auc_para_vs_other': 0.47100925925925924, 'best_balanced': np.float64(0.6125)}
+/home/user/ai_experiments/wsp_tables/key_probe.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  correct += int(cands[int(sims.argmax())] == t); pos.append(float(sims.max()))
+final_w1     pick 0.812  auc 0.563  balanced 0.620
+L4_w1        pick 0.812  auc 0.563  balanced 0.620
+final_lnf    pick 0.812  auc 0.557  balanced 0.619
+concat_w1    pick 0.821  auc 0.526  balanced 0.604
+L3_w1        pick 0.814  auc 0.507  balanced 0.565
+L1_w1        pick 0.828  auc 0.504  balanced 0.573
+L2_w1        pick 0.831  auc 0.495  balanced 0.570
+L1_w4        pick 0.563  auc 0.382  balanced 0.500
+L2_w4        pick 0.549  auc 0.379  balanced 0.500
+concat_w4    pick 0.554  auc 0.353  balanced 0.514
+L3_w4        pick 0.509  auc 0.336  balanced 0.500
+final_w4     pick 0.585  auc 0.325  balanced 0.521
+paper key (final_w1): {'pick_correct_relation': 0.8116666666666666, 'auc_para_vs_other': 0.5627212962962963, 'best_balanced': np.float64(0.6200000000000001)}
+/home/user/ai_experiments/wsp_tables/key_probe.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  correct += int(cands[int(sims.argmax())] == t); pos.append(float(sims.max()))
+L1_w1        pick 0.788  auc 0.510  balanced 0.579
+L2_w1        pick 0.773  auc 0.493  balanced 0.556
+concat_w1    pick 0.786  auc 0.473  balanced 0.580
+final_w1     pick 0.796  auc 0.471  balanced 0.601
+L4_w1        pick 0.796  auc 0.471  balanced 0.601
+final_lnf    pick 0.803  auc 0.467  balanced 0.599
+L3_w1        pick 0.739  auc 0.440  balanced 0.562
+L1_w4        pick 0.532  auc 0.416  balanced 0.500
+L2_w4        pick 0.499  auc 0.410  balanced 0.500
+concat_w4    pick 0.519  auc 0.366  balanced 0.508
+L3_w4        pick 0.486  auc 0.363  balanced 0.500
+L1_w8        pick 0.549  auc 0.361  balanced 0.500
+paper key (final_w1): {'pick_correct_relation': 0.7955555555555556, 'auc_para_vs_other': 0.47103703703703703, 'best_balanced': np.float64(0.6013888888888889)}
+/home/user/ai_experiments/wsp_tables/key_probe.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  correct += int(cands[int(sims.argmax())] == t); pos.append(float(sims.max()))
+L1_w1        pick 0.769  auc 0.525  balanced 0.577
+L2_w1        pick 0.793  auc 0.510  balanced 0.557
+final_w1     pick 0.828  auc 0.475  balanced 0.589
+L4_w1        pick 0.828  auc 0.475  balanced 0.589
+final_lnf    pick 0.791  auc 0.475  balanced 0.589
+concat_w1    pick 0.823  auc 0.464  balanced 0.563
+L3_w1        pick 0.829  auc 0.449  balanced 0.554
+L1_w4        pick 0.584  auc 0.405  balanced 0.500
+L2_w4        pick 0.556  auc 0.402  balanced 0.500
+concat_w4    pick 0.541  auc 0.358  balanced 0.511
+L3_w4        pick 0.537  auc 0.341  balanced 0.511
+L1_w8        pick 0.581  auc 0.340  balanced 0.505
+paper key (final_w1): {'pick_correct_relation': 0.8283333333333334, 'auc_para_vs_other': 0.47532592592592593, 'best_balanced': np.float64(0.5888888888888889)}
+/home/user/ai_experiments/wsp_tables/key_probe.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  correct += int(cands[int(sims.argmax())] == t); pos.append(float(sims.max()))
+L1_w1        pick 0.774  auc 0.574  balanced 0.599
+L2_w1        pick 0.769  auc 0.567  balanced 0.599
+L1_w4        pick 0.709  auc 0.537  balanced 0.599
+concat_w1    pick 0.794  auc 0.533  balanced 0.596
+final_w1     pick 0.787  auc 0.524  balanced 0.587
+L4_w1        pick 0.787  auc 0.524  balanced 0.587
+final_lnf    pick 0.782  auc 0.522  balanced 0.584
+L3_w1        pick 0.788  auc 0.518  balanced 0.584
+L2_w4        pick 0.638  auc 0.514  balanced 0.541
+L2_w8        pick 0.588  auc 0.425  balanced 0.517
+concat_w4    pick 0.646  auc 0.420  balanced 0.534
+L1_w8        pick 0.633  auc 0.415  balanced 0.521
+paper key (final_w1): {'pick_correct_relation': 0.7872222222222223, 'auc_para_vs_other': 0.5237731481481481, 'best_balanced': np.float64(0.5869444444444445)}
+/home/user/ai_experiments/wsp_tables/key_probe.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  correct += int(cands[int(sims.argmax())] == t); pos.append(float(sims.max()))
+L1_w1        pick 0.794  auc 0.549  balanced 0.612
+L2_w1        pick 0.780  auc 0.536  balanced 0.599
+final_lnf    pick 0.803  auc 0.529  balanced 0.587
+final_w1     pick 0.793  auc 0.522  balanced 0.589
+L4_w1        pick 0.793  auc 0.522  balanced 0.589
+concat_w1    pick 0.802  auc 0.520  balanced 0.591
+L3_w1        pick 0.799  auc 0.514  balanced 0.593
+L1_w4        pick 0.694  auc 0.465  balanced 0.538
+L2_w4        pick 0.603  auc 0.428  balanced 0.529
+L2_w8        pick 0.528  auc 0.400  balanced 0.529
+L3_w4        pick 0.620  auc 0.374  balanced 0.542
+concat_w4    pick 0.625  auc 0.371  balanced 0.542
+paper key (final_w1): {'pick_correct_relation': 0.7927777777777778, 'auc_para_vs_other': 0.5216361111111111, 'best_balanced': np.float64(0.5891666666666666)}
+/home/user/ai_experiments/wsp_tables/key_probe.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  correct += int(cands[int(sims.argmax())] == t); pos.append(float(sims.max()))
+L2_w1        pick 0.779  auc 0.563  balanced 0.636
+L1_w1        pick 0.782  auc 0.555  balanced 0.641
+concat_w1    pick 0.787  auc 0.547  balanced 0.605
+final_lnf    pick 0.799  auc 0.545  balanced 0.605
+L3_w1        pick 0.808  auc 0.543  balanced 0.601
+final_w1     pick 0.794  auc 0.536  balanced 0.595
+L4_w1        pick 0.794  auc 0.536  balanced 0.595
+L1_w4        pick 0.758  auc 0.529  balanced 0.579
+L2_w4        pick 0.676  auc 0.503  balanced 0.561
+L1_w8        pick 0.615  auc 0.419  balanced 0.512
+L2_w8        pick 0.592  auc 0.416  balanced 0.534
+concat_w4    pick 0.647  auc 0.411  balanced 0.520
+paper key (final_w1): {'pick_correct_relation': 0.7938888888888889, 'auc_para_vs_other': 0.535787037037037, 'best_balanced': np.float64(0.5947222222222222)}
+Traceback (most recent call last):
+  File "/home/user/ai_experiments/wsp_tables/key_probe.py", line 7, in <module>
+    model, bank, _ = load_model(sys.argv[1] if len(sys.argv) > 1 else "/home/user/data/runs/table_d128.pt")
+                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ai_experiments/wsp_tables/evaluate.py", line 19, in load_model
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+  File "/usr/local/lib/python3.13/site-packages/torch/serialization.py", line 1642, in load
+    return _legacy_load(
+        opened_file,
+    ...<3 lines>...
+        **pickle_load_args,
+    )
+  File "/usr/local/lib/python3.13/site-packages/torch/serialization.py", line 1909, in _legacy_load
+    magic_number = pickle_module.load(f, **pickle_load_args)
+EOFError: Ran out of input

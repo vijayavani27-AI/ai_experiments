@@ -190,6 +190,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
 
 <section class="prose">
 <h2>C. Knowledge editing: recall and locality hold, paraphrase does not</h2>
+<p>The edit layer's recall, locality and cost replicate. Fine-tuning and LoRA, even tuned on dev facts with replay of pretraining text, reproduce the batch they just saw but forget earlier ones: tuned fine-tuning recalls 35% of edits after 500 and 12% after 3,000. The edit layer's paraphrase recall does not replicate.</p>
 <p>The facts are synthetic (made-up people, eight relations), so the model cannot know them in advance. The stream holds 11,000 sequential edits: 10,000 new facts plus 1,000 overwrites of earlier ones. Each subject gets <b>two</b> edited relations, so the edit layer must tell relations apart using its hidden-state key, not just subjects. The threshold τ = 0.97 was chosen on separate dev facts.</p>
 </section>
 <figure><div class="legend" id="lg-edit"></div><div class="grid4" id="ch-edit"></div>
@@ -197,12 +198,12 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
 <figcaption>Recall and paraphrase use exact match of greedy decoding. "Unrelated kept" averages three probes: unedited subjects, edited subjects asked about a different relation, and natural FineWeb text. Weight-editing baselines were tuned on dev facts (grid over learning rate, steps and replay of pretraining text). Tuned runs cover the first 3,000 edits because of the CPU budget.</figcaption></figure>
 
 <section class="prose">
-<div class="callout"><b>Why paraphrases fail.</b> The edit layer decides "is this the same question?" by cosine similarity of hidden states. A probe on dev facts shows that no layer or pooling of this 1.4M-parameter model separates a paraphrase of the edited relation from a different relation about the same subject: the AUC is about 0.52, chance level. Raising τ trades paraphrase recall for locality along a straight line. The edit layer is only as good as the network's representations, and the tables do not supply those.</div>
+<div class="callout"><b>Why paraphrases fail.</b> The edit layer decides "is this the same question?" by cosine similarity of hidden states. A probe on dev facts shows that no layer or pooling, in any model from 0.9M to 4.3M parameters with or without tables, separates a paraphrase of the edited relation from a different relation about the same subject: the AUC stays between 0.47 and 0.57, close to chance. Raising τ only trades paraphrase recall for locality. The edit layer is only as good as the network's representations, and the tables do not supply those.</div>
 </section>
 <figure><div class="grid2">
 <div><div class="fig-title">Threshold τ on dev facts</div><div class="legend" id="lg-tau"></div><div class="chart" id="ch-tau"></div></div>
 <div><div class="fig-title">Does key quality grow with the backbone?</div><div class="chart" id="ch-key"></div><div class="panel-title" id="key-note"></div></div></div>
-<figcaption>Left: τ sweep on 600 dev edits. Right: AUC for telling a paraphrase of the edited relation from a different relation about the same subject, best key per model. 0.5 is chance.</figcaption></figure>
+<figcaption>Left: τ sweep on 600 dev edits. Right: AUC for telling a paraphrase of the edited relation from a different relation about the same subject, best of 22 keys per model (0.5 is chance). It stays between 0.51 and 0.57 from 0.87M to 4.3M parameters, with or without tables.</figcaption></figure>
 
 <section class="prose">
 <h3>Both gates are needed</h3>
@@ -369,20 +370,21 @@ function render() {
   const meth = [["edit_layer", "edit layer (no training)", S1, ""], ["finetune", "fine-tuning", S2, ""], ["finetune_tuned", "fine-tuning, tuned", S2, "dash"], ["lora", "LoRA", S3, ""], ["lora_tuned", "LoRA, tuned", S3, "dash"]].filter(m => C[m[0]]);
   legend("lg-edit", meth.map(m => ({ name: m[1], color: m[2], dash: m[3] })));
   const host = document.getElementById("ch-edit");
-  [["update", "edited facts recalled (%)"], ["rephrase", "paraphrases answered (%)"], ["loc_keep", "unrelated answers kept (%)"], ["ppl", "word-level perplexity"]].forEach(([k, t], i) => {
-    const d = document.createElement("div"); d.innerHTML = `<div class="panel-title">${t}</div><div class="chart" id="ch-edit-${i}"></div>`; host.appendChild(d);
+  const panels = [["update", "edited facts recalled (%)"], ["rephrase", "paraphrases answered (%)"], ["loc_keep", "unrelated answers kept (%)"], ["ppl", "word-level perplexity"]];
+  host.innerHTML = panels.map(([k, t], i) => `<div style="min-width:0"><div class="panel-title">${t}</div><div class="chart" id="ch-edit-${i}"></div></div>`).join("");
+  panels.forEach(([k, t], i) => {
     lineChart(`ch-edit-${i}`, meth.map(m => ({ name: m[1], color: m[2], dash: m[3], r: 3, points: C[m[0]].curve.map(r => [r.edits, k === "ppl" ? r.ppl : 100 * r[k]]) })),
       { w: 300, h: 210, l: 46, r: 10, xd: [0, 11000], xticks: [0, 5000, 10000], ylog: k === "ppl", yd: k === "ppl" ? [300, 2e5] : [0, 100], yticks: k === "ppl" ? [1e3, 1e4, 1e5] : [0, 25, 50, 75, 100], hlines: k === "ppl" ? [{ y: C.base.ppl, color: INK3 }] : [], xlabel: "edits", tipfmt: p => `${fmt(p[0])} edits → ${k === "ppl" ? fmt(p[1], 0) : fmt(p[1], 1) + "%"}` });
   });
   const fr = m => C[m].final;
-  const rowsE = meth.map(m => { const f = fr(m[0]); return [`<span class="swatch" style="background:${m[2]}"></span>${m[1]}`, fmt(f.edits), pct(f.update), pct(f.rephrase), pct(f.loc_keep), (f.ppl_change_pct >= 0 ? "+" : "") + fmt(f.ppl_change_pct, f.ppl_change_pct === 0 ? 0 : 0) + "%", fmt(f.ms_per_fact, 2) + " ms", C[m[0]].config ? `lr ${C[m[0]].config.lr}, ${C[m[0]].config.steps} steps${C[m[0]].config.replay ? ", replay" : ""}` : (m[0] === "edit_layer" ? `τ = ${C.tau}` : "untuned, 10 steps") ]; });
+  const rowsE = meth.map(m => { const f = fr(m[0]); return [`<span class="swatch" style="background:${m[2]}"></span>${m[1]}`, fmt(f.edits), pct(f.update), pct(f.rephrase), pct(f.loc_keep), (f.ppl_change_pct >= 0 ? "+" : "") + fmt(f.ppl_change_pct, f.ppl_change_pct === 0 ? 0 : 0) + "%", fmt(f.ms_per_fact, f.ms_per_fact < 1 ? 2 : 0) + " ms", C[m[0]].config ? `lr ${C[m[0]].config.lr} · ${C[m[0]].config.steps} st${C[m[0]].config.replay ? " · replay" : ""}` : (m[0] === "edit_layer" ? `τ = ${C.tau}` : "untuned") ]; });
   table("tb-edit", ["method", "edits", "recalled", "paraphrase", "unrelated kept", "ppl change", "cost / fact", "setting"], rowsE, [0]);
   const el_ = fr("edit_layer");
   document.getElementById("sc-c1").textContent = `${pct(el_.update)} recall · ${pct(el_.loc_keep)} kept · ${fmt(el_.ms_per_fact, 2)} ms/fact`;
   document.getElementById("sc-c2").textContent = `${pct(el_.rephrase)} (τ = ${C.tau})`;
   const wb = ["finetune", "lora", "finetune_tuned", "lora_tuned"].filter(m => C[m]);
-  const bestRecall = Math.max(...wb.map(m => fr(m).update)), minPpl = Math.min(...wb.map(m => fr(m).ppl));
-  document.getElementById("sc-c3").textContent = `≤${pct(bestRecall)} recall, ppl ≥ ${fmt(minPpl, 0)}`;
+  const bestRecall = Math.max(...wb.map(m => fr(m).update)), dp = wb.map(m => fr(m).ppl_change_pct);
+  document.getElementById("sc-c3").textContent = `≤${pct(bestRecall)} recall; ppl +${fmt(Math.min(...dp), 0)}% (tuned, with replay) to +${fmt(Math.max(...dp), 0)}% (untuned)`;
   // tau sweep
   const sw = C.tau_sweep;
   legend("lg-tau", [{ name: "paraphrase answered", color: S1 }, { name: "other relation unchanged", color: S2 }, { name: "edited prompt answered", color: S3 }]);

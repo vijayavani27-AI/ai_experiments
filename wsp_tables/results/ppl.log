@@ -5,3 +5,18 @@ base_d256 {"word_ppl": 1441.1396789308194, "token_ppl": 56.000073001581725, "nll
 table_d128 {"word_ppl": 696.4252281833895, "token_ppl": 37.44478431334918, "nll_per_token": 3.622867429592584, "tokens": 2914013, "words": 1612763, "params": 1388296, "backbone_params": 1350400, "non_embedding_params": 831240}
 table_d128_D19M {"word_ppl": 909.6368585790171, "token_ppl": 43.409828074916106, "nll_per_token": 3.770685868808753, "tokens": 2914013, "words": 1612763, "params": 1388296, "backbone_params": 1350400, "non_embedding_params": 831240}
 table_d192 {"word_ppl": 662.9290968977849, "token_ppl": 36.43706452542335, "nll_per_token": 3.5955865127644633, "tokens": 2914013, "words": 1612763, "params": 2696712, "backbone_params": 2615424, "non_embedding_params": 1861128}
+Traceback (most recent call last):
+  File "/home/user/ai_experiments/wsp_tables/evaluate.py", line 73, in <module>
+    model, bank, args = load_model(c)
+                        ~~~~~~~~~~^^^
+  File "/home/user/ai_experiments/wsp_tables/evaluate.py", line 19, in load_model
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+  File "/usr/local/lib/python3.13/site-packages/torch/serialization.py", line 1642, in load
+    return _legacy_load(
+        opened_file,
+    ...<3 lines>...
+        **pickle_load_args,
+    )
+  File "/usr/local/lib/python3.13/site-packages/torch/serialization.py", line 1909, in _legacy_load
+    magic_number = pickle_module.load(f, **pickle_load_args)
+EOFError: Ran out of input

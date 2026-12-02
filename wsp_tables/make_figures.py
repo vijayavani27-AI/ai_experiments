@@ -99,7 +99,7 @@ tu = J(f"{RES}/exp_c_tune.json") or {}
 if ec:
     for k in ["finetune_tuned", "lora_tuned"]:
         if k in tu: ec[k] = tu[k]
-    fig, axs = plt.subplots(1, 4, figsize=(12, 3.0))
+    fig, axs = plt.subplots(1, 4, figsize=(12, 3.2))
     for meth, col, lab, ls in [("edit_layer", C1, "edit layer (no training)", "-"), ("finetune", C2, "fine-tuning", "-"),
                                ("finetune_tuned", C2, "fine-tuning, tuned on dev", "--"), ("lora", C3, "LoRA", "-"),
                                ("lora_tuned", C3, "LoRA, tuned on dev", "--")]:
@@ -112,7 +112,7 @@ if ec:
         ax.set_title(t, fontsize=9); ax.set_xlabel("sequential edits")
     for ax in axs[:3]: ax.set_ylim(-3, 103)
     axs[3].set_yscale("log"); axs[3].axhline(ec["base"]["ppl"], color=TXT2, lw=1, ls=":")
-    fig.legend(*axs[0].get_legend_handles_labels(), loc="lower center", ncol=5, fontsize=8, bbox_to_anchor=(0.5, -0.08))
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=5, fontsize=8, bbox_to_anchor=(0.5, -0.02), markerscale=0.8)
     save(fig, "fig5_editing")
     sw = ec["tau_sweep"]
     fig, ax = plt.subplots(figsize=(5, 3))

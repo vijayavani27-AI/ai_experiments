@@ -8,7 +8,35 @@ Weights an LLM Can Write as Code". All experiments run on a 4-core CPU with no G
 
 ## Abstract
 
-{{ABSTRACT}}
+Kim (2026) proposes a language model whose initial weights are mostly written as code. A frontier
+LLM writes a program that compiles a text corpus into frozen sparse tables of next-token statistics.
+A small Transformer, the only trained part, learns to read them, and an external edit layer adds
+facts after training with no gradient step. We replicate the three experiments at about 1/76 of the
+model size and 1/333 of the training data, on a 4-core CPU. The table compiler was itself written by
+an LLM (Claude), and its tables make up 99.5% of the model's stored bytes.
+
+At an equal trained size (1.35M-parameter backbone, 30M FineWeb-Edu tokens), the tables lower
+word-level perplexity by **64%** (1,949 → 696), against 11% in the original at 103M parameters. The
+gain shrinks with backbone width (−53% at 2.6M parameters). Three new controls qualify the
+original's "≈1.5× larger network" framing:
+
+* a measured baseline sweep saturates at this data budget, and the table model has half the
+  perplexity of the best baseline at any size;
+* tables compiled from **fewer tokens than the network trains on** still deliver three quarters of
+  the gain;
+* the table model reaches the baseline's final loss with **10× less** training data.
+
+Table size keeps helping with no retraining, both when pruning and when the trained model's tables
+are **recompiled from 2× and 4× more text** than it ever saw (−9%, −17% perplexity). Ablations show
+the network relies on n-gram and in-context channels.
+
+On a harder synthetic editing benchmark (11,000 sequential edits, two edited relations per subject),
+the training-free edit layer reproduces the original's recall (100%), locality (97.4% unchanged)
+and cost (0.28 ms per fact). Fine-tuning and LoRA, even tuned with replay, recall ≤ 12.4%. Paraphrase
+generalisation does not replicate (12.4% vs 97.4%). A probe shows that no hidden-state key in
+models of 0.9–4.3M parameters, with or without tables, separates paraphrases from other relations
+(AUC 0.47–0.57). The edit layer generalises only as well as the backbone's representations, which
+the tables do not supply.
 
 ---
 
@@ -36,8 +64,8 @@ We ask how much of this survives at a much smaller scale: a 1.35M-parameter back
 tokens and a 4-core CPU. We also add controls the original page does not report:
 
 * **A measured, not extrapolated, size-equivalence.** We train a sweep of baselines (0.9M–4.3M
-  parameters) on the same data and read off the size the table model is equivalent to. We do not
-  rely on a published scaling exponent.
+  parameters) on the same data and check whether any baseline size matches the table model. We do
+  not rely on a published scaling exponent.
 * **A data-budget control.** The paper's tables are compiled from 31.8B tokens, 3× its training
   set. We also train a table model whose tables come from *fewer* tokens than the network itself
   sees, to separate the effect of the architecture from that of the extra data.
@@ -93,8 +121,9 @@ z ← z + σ(W_g h) ⊙ W_o Σ_c a_c m_c + W_f f.
 one weight g_c per channel and position. Each channel's candidate scores, times g_c, are
 scatter-added into the output logits.
 
-The reader adds 37,896 trainable parameters (2.8% of the backbone). The tables, and the embedding
-vectors they point to, stay in place. Only the gates, projections and backbone are trained.
+The reader adds 37,896 trainable parameters (2.8% of the backbone). The tables themselves are
+frozen. The candidate vectors are looked up in the backbone's own token embeddings, which train as
+usual, so the network learns how to *use* table entries but never changes them.
 
 ### 2.3 The edit layer
 
@@ -150,7 +179,7 @@ on the same 30M tokens.
 | baseline d=128 | 1.35M | – | 1,949 | 66.2 | |
 | baseline d=192 | 2.62M | – | 1,408 | 55.3 | |
 | baseline d=256 | 4.27M | – | 1,441 | 56.0 | |
-{{D384_ROW}}| **tables d=128** | 1.39M | 150M tokens | **696** | **37.4** | **−64.3%** |
+| **tables d=128** | 1.39M | 150M tokens | **696** | **37.4** | **−64.3%** |
 | tables d=128 (control) | 1.39M | 19M tokens | 910 | 43.4 | −53.3% |
 | **tables d=192** | 2.70M | 150M tokens | **663** | **36.4** | **−52.9%** |
 
@@ -174,7 +203,7 @@ The original paper turns its gain into "a network about 1.5× larger" using Kapl
 (loss ∝ N^−0.076). The same formula on our numbers gives **6.8×** (d = 128) and **4.2×** (d = 192).
 Our measured baseline sweep (Figure 2) shows why such a number should be read with care. At a fixed
 budget of 30M tokens the baselines stop improving past 2.6M parameters: d = 256 (4.27M) is no better
-than d = 192 (2.62M), at 1,441 vs 1,408. {{D384_SENTENCE}}The 1.39M-parameter table model reaches
+than d = 192 (2.62M), at 1,441 vs 1,408. The 1.39M-parameter table model reaches
 696, **half the perplexity of the best baseline at any size we trained**. At this data budget no
 amount of extra parameters buys the gain, so a parameter-count equivalence does not exist.
 
@@ -314,10 +343,13 @@ Tuned: best of a grid over learning rate, steps per batch {10, 30} and replay of
 
 | method | edits | update | rephrase | loc keep | ppl change | time per fact |
 |---|---:|---:|---:|---:|---:|---:|
-| **edit layer (τ = 0.97)** | 11,000 | **100.0%** | 12.4% | **97.4%** | **0.0%** | **0.28 ms** |
+| **edit layer** (τ = 0.97) | 11,000 | **100.0%** | 12.4% | **97.4%** | **0.0%** | **0.28 ms** |
 | fine-tuning (untuned) | 11,000 | 5.8% | 2.9% | 1.0% | +14,112% | 54 ms |
 | LoRA (untuned) | 11,000 | 5.0% | 2.2% | 5.3% | +1,275% | 51 ms |
-{{TUNED_ROWS}}
+| fine-tuning (tuned)¹ | 3,000 | 12.4% | 3.5% | 17.2% | +43.9% | 224 ms |
+| LoRA (tuned)² | 3,000 | 8.6% | 1.8% | 18.4% | +26.8% | 178 ms |
+
+¹ lr 1e-3, 30 steps per batch, replay. ² lr 3e-3, 30 steps per batch, replay.
 
 ![Figure 5](figures/fig5_editing.png)
 
@@ -333,7 +365,12 @@ Weight editing remembers the last batch but loses earlier ones and damages the m
 * It costs **0.28 ms per fact** (one batched forward pass, no gradient).
 
 These numbers match the paper's 99.9% recall and 98.2% locality. Weight editing fails as the paper
-says. {{TUNED_SENTENCE}} The untuned settings collapse outright: perplexity rises 13× to 140×, and
+says. Even tuned on dev facts, with pretraining-text replay to protect the model, fine-tuning
+recalls only 12.4% of 3,000 edits and LoRA 8.6% (the paper: at most 36.3%). Both reproduce the batch
+they just trained on (fine-tuning 100%, LoRA 65%), but recall of earlier edits decays steadily: for
+fine-tuning it is 35% after 500 edits, 24% after 1,000, 13% after 2,000 and 12% after 3,000. Replay
+holds perplexity to +27–44%, but only 17–18% of unrelated answers survive. Weight editing keeps
+learning the new facts and forgets the old ones. The untuned settings collapse outright: perplexity rises 13× to 140×, and
 greedy continuations of natural text change almost everywhere. Exact match on a 3-token continuation
 is a strict locality test, but it is the same test for every method.
 
@@ -352,7 +389,22 @@ post-LayerNorm states, means over the last 1/4/8 positions, and layer concatenat
 compute the AUC for separating *paraphrase of the edited relation* from *other relation of the same
 subject*.
 
-{{KEY_PROBE}}
+| model | params | AUC, paper's key (final state) | best of 22 keys | correct relation picked among the subject's two |
+|---|---:|---:|---:|---:|
+| baseline d=96 | 0.87M | 0.47 | 0.51 (layer 1) | 84% |
+| baseline d=128 | 1.35M | 0.56 | 0.56 (final) | 81% |
+| baseline d=192 | 2.62M | 0.47 | 0.51 (layer 1) | 80% |
+| baseline d=256 | 4.27M | 0.48 | 0.53 (layer 1) | 83% |
+| tables d=128, 19M-token tables | 1.39M | 0.52 | 0.55 (layer 1) | 79% |
+| tables d=128 | 1.39M | 0.52 | 0.57 (layer 1) | 79% |
+| tables d=192 | 2.70M | 0.54 | 0.56 (layer 2) | 79% |
+
+No model and no key separates the two cases much better than chance (AUC 0.47–0.57), and there is no
+trend from 0.87M to 4.3M parameters. The tables neither help nor hurt. Choosing between a subject's
+two records by maximum cosine is right about 80% of the time, which suggests some relation signal,
+probably carried by surface tokens shared with the canonical prompt. But the absolute similarity
+does not separate paraphrases from other relations, so any τ
+high enough to reject other relations therefore also rejects paraphrases (Figure 6).
 
 The gate ablation (all 11,000 edits applied) shows what each gate contributes:
 
@@ -390,8 +442,9 @@ lets knowledge be versioned, diffed and audited as data.
 
 **Editing needs representations, not just tables.** The external edit layer reproduces the
 original's recall, locality and cost, but its generalisation rides on the backbone's hidden
-states. At 1.4M parameters those states do not encode relations in a paraphrase-invariant way, and
-our probe suggests this is a property of scale rather than of the tables.
+states. From 0.9M to 4.3M parameters those states do not encode relations in a paraphrase-invariant
+way, and the tables do not change that. The original's 97.4% paraphrase recall at 103M parameters
+suggests the property appears at larger scale; we could not test where.
 
 ## 8. Limitations
 

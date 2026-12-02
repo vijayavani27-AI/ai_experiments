@@ -8,7 +8,7 @@ into frozen sparse tables `T = P(D)`. A small Transformer reads the tables at ev
 Engram block in the middle of the network plus gated fusion with the output logits). Only the
 Transformer is trained. An external edit layer adds facts after pretraining without any training.
 
-The write-up is in [`../paper/paper.md`](../paper/paper.md).
+The write-up is in [`../paper/paper.md`](../paper/paper.md) ([PDF](../paper/paper.pdf)); an interactive report is in `../paper/report.html`.
 
 ## Files
 
@@ -34,8 +34,8 @@ python -c "from huggingface_hub import hf_hub_download as h; h('HuggingFaceFW/fi
 python prepare_data.py
 for n in 18750000:D19M 37500000:D37M 75000000:D75M 150000000:D150M; do
   python compile_tables.py --tokens ${n%%:*} --out /home/user/data/tables/${n##*:}; done
-./run_all.sh          # trains all models, runs Experiments A-C (about 5 h on 4 CPU cores)
-python analysis.py && python make_figures.py
+./run_all.sh          # trains all models, runs Experiments A-C, tuning, analysis, probes (about 7 h on 4 CPU cores)
+python make_figures.py && python build_report.py
 ```
 
 Results land in `/home/user/data/results/*.json`. Copies of every result file are in `results/`.
