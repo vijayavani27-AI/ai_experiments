@@ -22,6 +22,9 @@ The write-up is in [`../paper/paper.md`](../paper/paper.md) ([PDF](../paper/pape
 | `evaluate.py` | word-level perplexity on 2,000 held-out documents |
 | `exp_b.py` | Experiment B: prune / swap / ablate tables of a trained model, no retraining |
 | `exp_c.py` | Experiment C: 10,000 sequential knowledge edits (edit layer vs fine-tuning vs LoRA) |
+| `exp_c_tune.py` | tunes fine-tuning / LoRA on dev facts and reruns the best on the test stream |
+| `key_probe.py`, `key_probe_lex.py` | can a hidden-state (or lexical) key separate paraphrases from other relations? |
+| `build_report.py`, `report_template.html` | the interactive HTML report |
 | `analysis.py` | per-token breakdown of where the tables help; learned channel gates |
 | `make_figures.py` | all figures |
 | `run_all.sh` | the full experiment queue |
